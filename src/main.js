@@ -6,12 +6,32 @@ const AdmZip=require('adm-zip');
 const APPD=app.getPath('appData'),ROOT=path.join(APPD,'.llauncher'),CFG=path.join(ROOT,'settings.json'),AUTH=path.join(ROOT,'auth.json'),MC=path.join(APPD,'.minecraft');
 // If the user already has Minecraft installed, reuse its versions/libraries/assets (no re-download)
 const GAME=fs.existsSync(path.join(MC,'versions'))||fs.existsSync(path.join(MC,'libraries'))?MC:ROOT;
-const API='https://api.modrinth.com/v2',UA={'User-Agent':'LLauncher/1.0'};
-const J=async u=>{const r=await fetch(u,{headers:UA});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
-const dl=async(u,f)=>{const r=await fetch(u,{headers:UA});if(!r.ok)throw new Error('HTTP '+r.status);
-  fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,Buffer.from(await r.arrayBuffer()));};
+const API='https://api.modrinth.com/v2',UA={'User-Agent':'LLauncher/1.2 (github.com/l-launcher)'};
+const J=async u=>{
+  try{
+    const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(25000)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }catch(e){
+    if(e.name==='TimeoutError'||e.name==='AbortError')throw new Error('e_timeout');
+    if(String(e.message||e).includes('fetch')||e.name==='TypeError')throw new Error('e_fetch');
+    throw e;
+  }
+};
+const dl=async(u,f)=>{
+  try{
+    const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(120000)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    fs.mkdirSync(path.dirname(f),{recursive:true});
+    fs.writeFileSync(f,Buffer.from(await r.arrayBuffer()));
+  }catch(e){
+    if(e.name==='TimeoutError'||e.name==='AbortError')throw new Error('e_timeout');
+    if(String(e.message||e).includes('fetch')||e.name==='TypeError')throw new Error('e_fetch');
+    throw e;
+  }
+};
 const ram=Math.max(2048,Math.min(6144,Math.floor(os.totalmem()/1048576/2/512)*512));
-const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'ar',registry:''};
+const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'ar',registry:'',theme:'liquid',accent:'#a1a1aa',sounds:true,firstRun:true};
 const load=()=>{try{return {...DEF,...JSON.parse(fs.readFileSync(CFG))}}catch{return {...DEF}}};
 const save=s=>{fs.mkdirSync(ROOT,{recursive:true});fs.writeFileSync(CFG,JSON.stringify(s,null,1));};
 let account=null,accName='',win;
@@ -39,12 +59,27 @@ async function base(mc,custom){
 }
 async function fabric(mc){
   const vd=path.join(GAME,'versions');
-  try{const ex=fs.readdirSync(vd).filter(n=>n.startsWith('fabric-loader-')&&n.endsWith('-'+mc)&&fs.existsSync(path.join(vd,n,n+'.json'))).sort().pop();if(ex)return ex}catch{}
-  const l=await J(`https://meta.fabricmc.net/v2/versions/loader/${mc}`);
-  if(!l.length)throw new Error('e_nofabric');
-  const lv=(l.find(x=>x.loader.stable)||l[0]).loader.version,id=`fabric-loader-${lv}-${mc}`;
-  const f=path.join(vd,id,id+'.json');fs.mkdirSync(path.dirname(f),{recursive:true});
-  fs.writeFileSync(f,JSON.stringify(await J(`https://meta.fabricmc.net/v2/versions/loader/${mc}/${lv}/profile/json`)));
+  try{
+    const ex=fs.readdirSync(vd)
+      .filter(n=>n.startsWith('fabric-loader-')&&n.endsWith('-'+mc)&&fs.existsSync(path.join(vd,n,n+'.json')))
+      .sort().pop();
+    if(ex)return ex;
+  }catch{}
+  let l;
+  try{l=await J(`https://meta.fabricmc.net/v2/versions/loader/${mc}`);}
+  catch(e){throw new Error(e.message==='e_fetch'||e.message==='e_timeout'?'e_fetch':'e_nofabric');}
+  if(!l||!l.length)throw new Error('e_nofabric');
+  const stable=l.find(x=>x.loader&&x.loader.stable);
+  const lv=(stable||l[0]).loader.version;
+  const id=`fabric-loader-${lv}-${mc}`;
+  const f=path.join(vd,id,id+'.json');
+  fs.mkdirSync(path.dirname(f),{recursive:true});
+  let profile;
+  try{profile=await J(`https://meta.fabricmc.net/v2/versions/loader/${mc}/${lv}/profile/json`);}
+  catch(e){throw new Error('e_fetch');}
+  // Ensure id field matches folder name (some older profiles miss it)
+  if(!profile.id)profile.id=id;
+  fs.writeFileSync(f,JSON.stringify(profile));
   return id;
 }
 
@@ -138,25 +173,39 @@ ipcMain.handle('auth:restore',async()=>{
     account=m.mclc();accName=m.profile.name;fs.writeFileSync(AUTH,JSON.stringify({t:x.save()}));return {name:m.profile.name,id:m.profile.id};}
   catch{return null}
 });
-ipcMain.handle('search',async(_,{q,type,mc,loader})=>{
-  const f=[[`project_type:${type}`]];
-  if(mc)f.push([`versions:${mc}`]);
-  if(type==='mod'||type==='modpack')f.push([`categories:${loader||'fabric'}`]);
-  const r=await J(`${API}/search?query=${encodeURIComponent(q||'')}&facets=${encodeURIComponent(JSON.stringify(f))}&limit=24&index=${q?'relevance':'downloads'}`);
-  return r.hits.map(h=>({id:h.project_id,title:h.title,desc:h.description,icon:h.icon_url,dl:h.downloads,author:h.author}));
+ipcMain.handle('search',async(_,{q,type,mc,loader,offset=0})=>{
+  try{
+    const f=[[`project_type:${type}`]];
+    if(mc)f.push([`versions:${mc}`]);
+    if(type==='mod'||type==='modpack')f.push([`categories:${loader||'fabric'}`]);
+    const r=await J(`${API}/search?query=${encodeURIComponent(q||'')}&facets=${encodeURIComponent(JSON.stringify(f))}&limit=20&offset=${offset||0}&index=${q?'relevance':'downloads'}`);
+    return {hits:r.hits.map(h=>({id:h.project_id,title:h.title,desc:h.description,icon:h.icon_url,dl:h.downloads,author:h.author})),total:r.total_hits||0,offset:offset||0};
+  }catch(e){return {hits:[],total:0,offset:0,err:e.message}}
 });
 ipcMain.handle('install',async(_,{id,iid,type})=>{
   try{const it=insts().find(x=>x.id===iid);await install(id,type,it.version,it.loader,dirOf(iid));return {ok:true}}catch(e){return {ok:false,err:e.message}}
 });
 ipcMain.handle('pack',async(_,{pid,title,icon})=>{
   try{
-    const vs=await J(`${API}/project/${pid}/version?loaders=${encodeURIComponent('["fabric"]')}`);
+    // Prefer versions that actually have a Fabric loader and a Minecraft version
+    const vs=await J(`${API}/project/${pid}/version?loaders=${encodeURIComponent('["fabric"]')}&limit=20`);
     if(!vs.length)throw new Error('e_nopack');
-    const f=vs[0].files.find(x=>x.primary)||vs[0].files[0],id=uid();
+    // Prefer release over beta/alpha
+    const v=vs.find(x=>x.version_type==='release')||vs.find(x=>x.version_type==='beta')||vs[0];
+    const f=v.files.find(x=>x.primary)||v.files[0],id=uid();
     const idx=await packInstall(f,path.join(ROOT,'instances',id));
-    const a=insts();a.push({id,name:title,version:idx.dependencies.minecraft,loader:'fabric',ram:Math.max(load().ram,3072),optimize:false,icon,played:0,last:0});saveI(a);
+    const mcVer=(idx.dependencies&&idx.dependencies.minecraft)||v.game_versions?.[0]||'1.20.1';
+    const a=insts();a.push({id,name:title,version:mcVer,loader:'fabric',ram:Math.max(load().ram,3072),optimize:false,icon,played:0,last:0});saveI(a);
     return {ok:true};
   }catch(e){return {ok:false,err:e.message}}
+});
+ipcMain.handle('shortcut:app',()=>{
+  try{
+    const target=process.env.PORTABLE_EXECUTABLE_FILE||process.execPath;
+    const link=path.join(app.getPath('desktop'),'L Launcher.lnk');
+    shell.writeShortcutLink(link,{target,description:'L Launcher'});
+    return true;
+  }catch{return false}
 });
 ipcMain.handle('inst:list',()=>insts());
 ipcMain.handle('inst:save',(_,it)=>{const a=insts();const i=a.findIndex(x=>x.id===it.id);
@@ -219,6 +268,13 @@ ipcMain.handle('launch',async(e,{id,safe})=>{
 });
 
 app.whenReady().then(()=>{
+  const s0=load();
+  if(s0.firstRun){
+    try{
+      const target=process.env.PORTABLE_EXECUTABLE_FILE||process.execPath;
+      shell.writeShortcutLink(path.join(app.getPath('desktop'),'L Launcher.lnk'),{target,description:'L Launcher'});
+    }catch{}
+  }
   win=new BrowserWindow({width:1180,height:740,minWidth:960,minHeight:620,frame:false,backgroundColor:'#09090b',
     webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true}});
   win.loadFile(path.join(__dirname,'index.html'));
