@@ -1,77 +1,35 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>L Launcher</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
-<symbol id="i-mod" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></symbol>
-<symbol id="i-pack" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5L12 12l8.7-4.5M12 22V12"/></symbol>
-<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
-<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></symbol>
-<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
-<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-<symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
-<symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
-<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
-<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
-</defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-mod" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></symbol><symbol id="i-pack" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5L12 12l8.7-4.5M12 22V12"/></symbol><symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h0"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol></defs></svg>
 <canvas id="stars"></canvas>
-<header>
- <div class="brand"><span class="logo">L</span><b>L LAUNCHER</b></div>
- <div class="wc"><button id="lang" title="Language"><svg class="ic"><use href="#i-globe"/></svg><span id="langl"></span></button>
-  <button onclick="api.inv('win','min')"><svg class="ic"><use href="#i-min"/></svg></button>
-  <button class="cl" onclick="api.inv('win','x')"><svg class="ic"><use href="#i-x"/></svg></button></div>
-</header>
-<div class="app">
- <nav>
-  <button data-v="play" class="on"><svg class="ic"><use href="#i-play"/></svg><span data-i="n_play"></span></button>
-  <div class="sep" data-i="n_browse"></div>
-  <button data-v="mod"><svg class="ic"><use href="#i-mod"/></svg><span data-i="n_mod"></span></button>
-  <button data-v="modpack"><svg class="ic"><use href="#i-pack"/></svg><span data-i="n_pack"></span></button>
-  <button data-v="resourcepack"><svg class="ic"><use href="#i-img"/></svg><span data-i="n_rp"></span></button>
-  <button data-v="shader"><svg class="ic"><use href="#i-spark"/></svg><span data-i="n_sh"></span></button>
-  <button data-v="set" class="bot"><svg class="ic"><use href="#i-set"/></svg><span data-i="n_set"></span></button>
-  <div class="ver"><span data-i="ver"></span> <b id="vbadge">-</b></div>
- </nav>
- <main>
-  <section id="play" class="view show">
-   <div class="hero glass">
-    <span class="tag"><i></i><span data-i="ready"></span></span>
-    <h1>L Launcher</h1>
-    <p class="sub" data-i="sub"></p>
-    <div class="grow"></div>
-    <button id="launch"><svg class="ic"><use href="#i-play"/></svg><span id="lbl"></span></button>
-    <div class="bar"><i id="bar"></i></div>
-    <p id="status"></p>
+<div class="shell">
+ <header>
+  <div class="brand"><span class="logo">L</span><b>L LAUNCHER</b></div>
+  <div class="hsp"></div>
+  <button id="acc" class="acc"><img id="av" alt=""><span id="an"></span></button>
+  <div class="wc"><button onclick="api.inv('win','min')"><svg class="ic"><use href="#i-min"/></svg></button>
+   <button class="cl" onclick="api.inv('win','x')"><svg class="ic"><use href="#i-x"/></svg></button></div>
+ </header>
+ <div class="tb">
+  <button data-act="add" ><svg class="ic"><use href="#i-plus"/></svg><span data-i="add_inst"></span></button><button data-act="root" ><svg class="ic"><use href="#i-folder"/></svg><span data-i="folders"></span></button><button data-act="settings" ><svg class="ic"><use href="#i-set"/></svg><span data-i="settings"></span></button><button data-act="help" ><svg class="ic"><use href="#i-help"/></svg><span data-i="help"></span></button>
+  <span class="gap"></span><button data-act="lang"><svg class="ic"><use href="#i-globe"/></svg><span id="langl"></span></button>
+ </div>
+ <div class="body">
+  <main id="cen" class="glass"></main>
+  <aside class="rail glass">
+   <div id="pv" class="pv"></div>
+   <div class="ra">
+    <button data-act="launch" ><svg class="ic"><use href="#i-play"/></svg><span data-i="r_launch"></span></button><button data-act="kill" ><svg class="ic"><use href="#i-stop"/></svg><span data-i="r_kill"></span></button><hr>
+    <button data-act="edit" ><svg class="ic"><use href="#i-edit"/></svg><span data-i="r_edit"></span></button><button data-act="folder" ><svg class="ic"><use href="#i-folder"/></svg><span data-i="r_folder"></span></button><button data-act="export" ><svg class="ic"><use href="#i-export"/></svg><span data-i="r_export"></span></button>
+    <button data-act="copy" ><svg class="ic"><use href="#i-copy"/></svg><span data-i="r_copy"></span></button><button data-act="del" ><svg class="ic"><use href="#i-trash"/></svg><span data-i="r_delete"></span></button><button data-act="short" ><svg class="ic"><use href="#i-link"/></svg><span data-i="r_short"></span></button>
    </div>
-   <div class="side">
-    <div class="glass box">
-     <h3><svg class="ic"><use href="#i-user"/></svg><span data-i="account"></span></h3>
-     <div class="seg"><button id="mCr"></button><button id="mPr"></button></div>
-     <input id="user" data-ph="uname" maxlength="16">
-     <button id="login" class="ghost" hidden></button>
-    </div>
-    <div class="glass box">
-     <h3><svg class="ic"><use href="#i-cpu"/></svg><span data-i="game"></span></h3>
-     <label><span data-i="version"></span><select id="ver"></select></label>
-     <label><span data-i="loader"></span><select id="ldr"><option value="fabric">Fabric</option><option value="vanilla">Vanilla</option></select></label>
-    </div>
-   </div>
-  </section>
-  <section id="browse" class="view glass">
-   <div class="row"><input id="q" data-ph="search"><span class="hint" id="bhint"></span></div>
-   <div id="grid"></div>
-  </section>
-  <section id="set" class="view glass">
-   <h2 data-i="n_set"></h2>
-   <label><span><span data-i="ram"></span>: <b id="ramv"></b> MB</span><input type="range" id="ram" min="1024" max="16384" step="512"></label>
-   <label class="chk"><input type="checkbox" id="opt"><span data-i="opt"></span></label>
-   <label><span data-i="java"></span><input id="java" placeholder="java"></label>
-   <button class="ghost" id="folder"><svg class="ic"><use href="#i-folder"/></svg><span data-i="folder"></span></button>
-  </section>
- </main>
+  </aside>
+ </div>
+ <div class="foot">
+  <div class="news"><svg class="ic"><use href="#i-news"/></svg><span id="nt"></span><i class="pb"><b id="bar"></b></i></div>
+  <div class="st"><span id="sl"></span><span id="sr"></span></div>
+ </div>
 </div>
-<div id="toast"></div>
+<div id="modal"></div><div id="toast"></div>
 <script src="renderer.js"></script></body></html>
