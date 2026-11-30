@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let S,I=[],V=[],sel=null,news='',tm,ready=false,pend=null,pname='';const run=new Set();
+let S,I=[],V=[],IN=new Set(),ENV={},sel=null,news='',tm,ready=false,pend=null,pname='',pid='';const run=new Set();
 const T={ar:{add_inst:'إضافة نسخة',folders:'المجلدات',settings:'الإعدادات',help:'مساعدة',
  r_launch:'تشغيل',r_kill:'إيقاف',r_edit:'تعديل',r_folder:'المجلد',r_export:'تصدير',r_copy:'نسخ',r_delete:'حذف',r_short:'إنشاء اختصار',
  welcome:'أهلاً بك!',welcome2:'اضغط «إضافة نسخة» للبدء.',nosel:'لم يتم اختيار نسخة',selected:'المحدد:',playtime:'إجمالي وقت اللعب:',never:'لم تُلعب بعد',last:'آخر لعب:',
@@ -28,6 +28,12 @@ en:{add_inst:'Add Instance',folders:'Folders',settings:'Settings',help:'Help',
  tip3:'Mods and resource packs are filtered automatically by the instance version.',tip4:'Premium: sign in with Microsoft. Cracked: just type a name.',tip5:'Double-click an instance to launch it fast.',
  s_opt:'Optimizing: installing performance mods (one time only)…',s_fabric:'Preparing Fabric…',s_files:'Preparing files…',s_running:'Game running',s_starting:'Starting…',
  e_nover:'No compatible version for',e_nopack:'No Fabric version of this modpack',e_nofabric:'Fabric is not available for this version',e_login:'Sign in with Microsoft first',e_java:'Java not found — install Java 21 from adoptium.net',e_fail:'Failed to start the game'}};
+Object.assign(T.ar,{useMc:'استخدم مجلد .minecraft الحالي (يحافظ على عوالمك ومودّاتك)',foundmc:'تم العثور على ماينكرافت مثبتة — سيتم استخدام ملفاتها بدون تحميل من جديد ✓',
+ crash_t:'اللعبة أغلقت بشكل غير متوقع',crash_d:'آخر سطور السجل:',safe:'إعادة التشغيل في الوضع الآمن',registry:'رابط سيرفر لاعبي L Launcher (اختياري)',
+ s_java:'تجهيز Java تلقائياً (مرة واحدة فقط)…',s_base:'التحقق من ملفات اللعبة…'});
+Object.assign(T.en,{useMc:'Use my existing .minecraft folder (keeps your worlds & mods)',foundmc:'Existing Minecraft found — its files will be reused, no re-download ✓',
+ crash_t:'The game closed unexpectedly',crash_d:'Last log lines:',safe:'Relaunch in safe mode',registry:'L Launcher players server URL (optional)',
+ s_java:'Setting up Java automatically (one time only)…',s_base:'Verifying game files…'});
 const t=k=>{const[c,a]=String(k).split(':');const v=(T[S.lang]||T.ar)[c];return v?v+(a?' '+a:''):k};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
@@ -75,19 +81,21 @@ function draw(){
  $('#sl').textContent=it?`${t('selected')} ${it.name}`:t('nosel');
  $('#sr').textContent=`${t('playtime')} ${fmt(I.reduce((a,x)=>a+(x.played||0),0))}`;
  if(!run.size)$('#nt').textContent=news?`${t('latest')} ${news}`:t('loadingnews');
- const n=S.mode==='premium'?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
- const av=$('#av');av.style.visibility='';av.onerror=()=>av.style.visibility='hidden';av.src=`https://mc-heads.net/avatar/${encodeURIComponent(S.mode==='premium'?pname||'Steve':n)}/32`;
+ const pr=S.mode==='premium',n=pr?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
+ const av=$('#av');av.hidden=!(pr&&pid);if(pr&&pid){av.onerror=()=>av.hidden=true;av.src=`https://mc-heads.net/avatar/${pid}/32`}
 }
 const reload=async()=>{I=await api.inv('inst:list');if(sel&&!cur())sel=null;draw()};
 
 // ---------- launch ----------
-async function go(id){if(run.has(id))return;const it=I.find(x=>x.id===id);run.add(id);sel=id;draw();$('#nt').textContent=t('s_starting');
- const r=await api.inv('launch',id);
+async function go(id,safe=false){if(run.has(id))return;const it=I.find(x=>x.id===id);run.add(id);sel=id;draw();$('#nt').textContent=t('s_starting');
+ const r=await api.inv('launch',{id,safe});
  if(!r.ok){run.delete(id);$('#nt').textContent=t(r.err);toast(r.err);draw();setTimeout(draw,4000)}}
 api.on('status',k=>$('#nt').textContent=t(k));
 api.on('progress',p=>{if(p.total)$('#bar').style.width=Math.round(p.n/p.total*100)+'%';$('#nt').textContent=`${t('dl')} ${p.t}… ${p.n}/${p.total}`});
 api.on('running',()=>{$('#nt').textContent=t('s_running');$('#bar').style.width='0'});
-api.on('closed',async id=>{run.delete(id);$('#bar').style.width='0';await reload();toast('ended')});
+api.on('closed',async d=>{run.delete(d.id);$('#bar').style.width='0';await reload();
+ if(d.code){const m=modal(`<h2>${t('crash_t')}</h2><span class="hint">${t('crash_d')}</span><textarea readonly>${esc(d.tail)}</textarea><button class="btn" id="sf">${t('safe')}</button>`);
+  m.q('#sf').onclick=()=>{m.close();go(d.id,true)}}else toast('ended')});
 api.on('autolaunch',id=>{if(ready)go(id);else pend=id});
 
 // ---------- browse (shared) ----------
@@ -104,17 +112,18 @@ async function browse(g,{type,mc,loader,q,act}){
    g.appendChild(d)});
  }catch{g.innerHTML=`<span class="hint">${t('neterr')}</span>`}}
 const debounce=(f,ms=350)=>{let h;return(...a)=>{clearTimeout(h);h=setTimeout(()=>f(...a),ms)}};
-const verOpts=v=>(V.length?V:[v]).map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+const verOpts=v=>(V.length?V:[v]).map(x=>`<option value="${x}"${x===v?' selected':''}>${x}${IN.has(x)?' ✓':''}</option>`).join('');
 
 // ---------- add instance ----------
 function addInst(){
  let tab='c';const m=modal(`<h2>${t('add_inst')}</h2><div class="seg"><button data-k="c">${t('custom')}</button><button data-k="m">${t('modrinth')}</button></div><div class="pane" style="display:flex;flex-direction:column;gap:14px"></div>`);
  const pane=m.q('.pane'),R=()=>{m.qa('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));
-  if(tab==='c'){pane.innerHTML=`<label>${t('name')}<input id="an1" value="${esc(t('newname'))}"></label>
-   <label>${t('version')}<select id="av1">${verOpts(V[0]||'1.21.1')}</select></label>
+  if(tab==='c'){const dv=[...IN].sort().pop()||V[0]||'1.21.1';pane.innerHTML=`${ENV.existing?`<span class="hint">${t('foundmc')}</span>`:''}<label>${t('name')}<input id="an1" value="${esc(t('newname'))}"></label>
+   <label>${t('version')}<select id="av1">${verOpts(dv)}</select></label>
    <label>${t('loader')}<select id="al1"><option value="fabric">Fabric</option><option value="vanilla">Vanilla</option></select></label>
+   ${ENV.existing?`<label class="chk"><input type="checkbox" id="amc"><span>${t('useMc')}</span></label>`:''}
    <button class="btn" id="mk">${t('create')}</button>`;
-   m.q('#mk').onclick=async()=>{I=await api.inv('inst:save',{name:m.q('#an1').value||t('newname'),version:m.q('#av1').value,loader:m.q('#al1').value,ram:S.ram,optimize:true});
+   m.q('#mk').onclick=async()=>{I=await api.inv('inst:save',{name:m.q('#an1').value||t('newname'),version:m.q('#av1').value,loader:m.q('#al1').value,ram:S.ram,useMc:!!(m.q('#amc')&&m.q('#amc').checked),optimize:!(m.q('#amc')&&m.q('#amc').checked)});
     sel=I[I.length-1].id;draw();m.close()};}
   else{pane.innerHTML=`<input id="mq" placeholder="${t('search')}"><div class="grid" style="grid-template-columns:1fr"></div>`;
    const g=pane.querySelector('.grid'),f=()=>browse(g,{type:'modpack',loader:'fabric',q:m.q('#mq').value,
@@ -160,7 +169,9 @@ function edit(id){
 function settings(){const m=modal(`<h2>${t('settings')}</h2>`+`
  <label>${t('lang')}<select id="sl1"><option value="ar">العربية</option><option value="en">English</option></select></label>
  <label><span>${t('defram')}: <b id="sr1">${S.ram}</b> MB</span><input type="range" id="sg" min="1024" max="16384" step="512" value="${S.ram}"></label>
- <label>${t('java')}<input id="sj" placeholder="java" value="${esc(S.java)}"></label>`);
+ <label>${t('java')}<input id="sj" placeholder="auto" value="${esc(S.java)}"></label>
+ <label>${t('registry')}<input id="sreg" placeholder="https://..." value="${esc(S.registry||'')}"></label>`);
+ m.q('#sreg').onchange=e=>{S.registry=e.target.value.trim().replace(/\/$/,'');saveS()};
  m.q('#sl1').value=S.lang;
  m.q('#sl1').onchange=e=>{S.lang=e.target.value;saveS();apply();m.close()};
  m.q('#sg').oninput=e=>{m.q('#sr1').textContent=e.target.value;S.ram=+e.target.value;saveS()};
@@ -170,7 +181,7 @@ function account(){const m=modal(`<h2>${t('account')}</h2><div class="seg"><butt
  const R=()=>{m.qa('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));m.q('#un').style.display=S.mode==='cracked'?'':'none';m.q('#lg').style.display=S.mode==='premium'?'':'none'};
  m.qa('.seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveS();R();draw()});
  m.q('#un').oninput=e=>{S.username=e.target.value;saveS();draw()};
- m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');pname=r.name;toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
+ m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');pname=r.name;pid=r.id;toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
 function help(){modal(`<h2>${t('helpt')}</h2><ul class="tips">${[1,2,3,4,5].map(n=>`<li>${t('tip'+n)}</li>`).join('')}</ul><button class="ghost" onclick="api.inv('open','https://adoptium.net')">${ic('globe')}Java 21 (Adoptium)</button>`)}
 
 // ---------- actions ----------
@@ -184,6 +195,8 @@ $$('[data-act]').forEach(b=>b.onclick=()=>A[b.dataset.act]());
 $('#acc').onclick=account;
 
 (async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');apply();ready=true;
+api.inv('env').then(e=>ENV=e);api.inv('installed').then(a=>IN=new Set(a));
+ api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;draw()}});
  api.inv('news').then(n=>{news=n||'';if(!run.size)draw()});
  api.inv('versions').then(v=>V=v).catch(()=>toast('verfail'));
  if(pend)go(pend)})();
