@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let S,I=[],V=[],IN=new Set(),ENV={},sel=null,news='',tm,ready=false,pend=null,pname='',pid='',lastKey='';const run=new Set();
+let S,I=[],V=[],IN=new Set(),ENV={},sel=null,news='',tm,ready=false,pend=null,pname='',pid='',lastKey='',OFF=false;const run=new Set();
 const T={ar:{add_inst:'إضافة نسخة',folders:'المجلدات',settings:'الإعدادات',help:'مساعدة',
  r_launch:'تشغيل',r_kill:'إيقاف',r_edit:'تعديل',r_folder:'المجلد',r_export:'تصدير',r_copy:'نسخ',r_delete:'حذف',r_short:'إنشاء اختصار',
  welcome:'أهلاً بك!',welcome2:'اضغط «إضافة نسخة» للبدء.',nosel:'لم يتم اختيار نسخة',selected:'المحدد:',playtime:'إجمالي وقت اللعب:',never:'لم تُلعب بعد',last:'آخر لعب:',
@@ -38,6 +38,10 @@ en:{add_inst:'Add Instance',folders:'Folders',settings:'Settings',help:'Help',
  s_opt:'Optimizing: installing performance mods (one time only)…',s_fabric:'Preparing Fabric…',s_files:'Preparing files…',s_running:'Game running',s_starting:'Starting…',
  s_java:'Setting up Java automatically (one time only)…',s_base:'Verifying game files…',
  e_net:'Cannot reach',e_nover:'No compatible version for',e_nopack:'No Fabric version of this modpack',e_nofabric:'Fabric is not available for this version',e_login:'Sign in with Microsoft first',e_java:'Could not set up Java',e_fail:'Failed to start the game'}};
+Object.assign(T.ar,{offline:'وضع بدون إنترنت — تقدر تلعب بالملفات المحمّلة',offb:'بدون إنترنت',view:'عرض',pickver:'اختر الإصدار',back:'رجوع',prep:'تجهيز الملفات',
+ psize:'الحجم التقريبي:',calc:'جاري حساب الحجم…',pfiles:'ملف',e_offline:'لا يوجد اتصال ولا نتائج محفوظة لهذا البحث',dlcount:'تحميل',by:'بواسطة',rel:'مستقر',beta:'تجريبي',alpha:'ألفا',nover:'لا توجد إصدارات'});
+Object.assign(T.en,{offline:'Offline mode — you can play with downloaded files',offb:'Offline',view:'View',pickver:'Choose version',back:'Back',prep:'Preparing files',
+ psize:'Approx. size:',calc:'Calculating size…',pfiles:'files',e_offline:'No connection and no saved results for this search',dlcount:'downloads',by:'by',rel:'release',beta:'beta',alpha:'alpha',nover:'No versions'});
 const t=k=>{k=String(k);const i=k.indexOf(':'),c=i<0?k:k.slice(0,i),a=i<0?'':k.slice(i+1),v=(T[S.lang]||T.ar)[c];return v?v+(a?' '+a:''):k};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
@@ -105,12 +109,14 @@ function draw(){
  $$('.ra button').forEach(b=>b.disabled=!it||(b.dataset.act==='kill'?!run.has(sel):b.dataset.act==='launch'&&run.has(sel)));
  $('#sl').textContent=it?`${t('selected')} ${it.name}`:t('nosel');
  $('#sr').textContent=`${t('playtime')} ${fmt(I.reduce((a,x)=>a+(x.played||0),0))}`;
- if(!run.size)$('#nt').textContent=news?`${t('latest')} ${news}`:t('loadingnews');
+ if(!run.size)$('#nt').textContent=OFF?t('offline'):news?`${t('latest')} ${news}`:t('loadingnews');
+ const ob=$('#off');ob.hidden=!OFF;ob.textContent=t('offb');
  // account chip: real skin head only for a signed-in premium account, otherwise the black "?" skin
  const pr=S.mode==='premium',n=pr?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
  const av=$('#av'),real=pr&&pid;av.hidden=!real;$('#qav').hidden=!!real;
  if(real){av.onerror=()=>{av.hidden=true;$('#qav').hidden=false};av.src=`https://mc-heads.net/avatar/${pid}/32`}
 }
+function setOff(v){if(OFF!==v){OFF=v;draw()}}
 const reload=async()=>{I=await api.inv('inst:list');if(sel&&!cur())sel=null;draw()};
 
 // ---------- launch ----------
@@ -120,14 +126,16 @@ async function go(id,safe=false){if(run.has(id))return;run.add(id);sel=id;draw()
  const r=await api.inv('launch',{id,safe});
  if(!r.ok){run.delete(id);sfx.err();$('#nt').textContent=t(r.err);toast(r.err);draw();setTimeout(draw,4000);if(r.tail&&r.err==='e_fail')crash(r.tail,id)}}
 api.on('status',k=>$('#nt').textContent=t(k));
-api.on('progress',p=>{if(p.total)$('#bar').style.width=Math.round(p.n/p.total*100)+'%';$('#nt').textContent=`${t('dl')} ${p.t}… ${p.n}/${p.total}`});
+api.on('progress',p=>{if(p.total)$('#bar').style.width=Math.round(p.n/p.total*100)+'%';$('#nt').textContent=`${t('prep')} ${p.n}/${p.total}`});
+api.on('dls',d=>{$('#nt').textContent=`${t('dl')} ${d.name||d.type}`});
+api.on('packp',d=>{const b=$('#pi');if(b&&b.dataset.busy)b.textContent=`${t('installing')} ${Math.round(d.n/d.t*100)}%`});
 api.on('running',()=>{$('#nt').textContent=t('s_running');$('#bar').style.width='0';sfx.run()});
 api.on('closed',async d=>{run.delete(d.id);$('#bar').style.width='0';await reload();if(d.code){sfx.err();crash(d.tail,d.id)}else toast('ended')});
 api.on('autolaunch',id=>{if(ready)go(id);else pend=id});
 
 // ---------- browse: infinite scroll, passed pages are unloaded and restored when you scroll back ----------
 const scroller=el=>{for(let p=el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if(o==='auto'||o==='scroll')return p}return null};
-function browse(g,{type,mc,loader,q,act}){
+function browse(g,{type,mc,loader,q,act,open}){
  const tok=Symbol();g._tok=tok;if(g._io)g._io.disconnect();g.innerHTML='';
  if(type==='mod'&&loader==='vanilla'){g.innerHTML=`<span class="hint">${t('needfabric')}</span>`;return}
  const D=[],H=[],got=new Set();let end=false;
@@ -135,8 +143,10 @@ function browse(g,{type,mc,loader,q,act}){
  g._io=io;
  const addPage=()=>{const i=D.length;D.push(null);const d=document.createElement('div');d.className='pg';d.dataset.i=i;g.appendChild(d);io.observe(d)};
  const card=p=>{const d=document.createElement('div');d.className='card';
-  d.innerHTML=`${p.icon?`<img src="${esc(p.icon)}" loading="lazy">`:'<div class="ph"></div>'}<div><b>${esc(p.title)}</b><small>${esc(p.desc)}</small><button>${ic(got.has(p.id)?'ok':'dl')}<span>${t(got.has(p.id)?'done':'install')}</span></button></div>`;
-  const bt=d.querySelector('button'),sp=bt.querySelector('span');bt.disabled=got.has(p.id);
+  d.innerHTML=`${p.icon?`<img src="${esc(p.icon)}" loading="lazy" onerror="this.style.visibility='hidden'">`:'<div class="ph"></div>'}<div><b>${esc(p.title)}</b><small>${esc(p.desc)}</small><button>${ic(open?'pack':got.has(p.id)?'ok':'dl')}<span>${t(open?'view':got.has(p.id)?'done':'install')}</span></button></div>`;
+  const bt=d.querySelector('button'),sp=bt.querySelector('span');
+  if(open){d.onclick=()=>open(p);return d}
+  bt.disabled=got.has(p.id);
   bt.onclick=async()=>{bt.disabled=true;sp.textContent=t('installing');const x=await act(p);
    if(x.ok){got.add(p.id);sfx.ok()}else sfx.err();sp.textContent=t(x.ok?'done':'install');if(x.ok)bt.querySelector('use').setAttribute('href','#i-ok');bt.disabled=x.ok;
    toast(x.ok?`${t('installedt')} ${p.title}`:x.err)};return d};
@@ -144,8 +154,8 @@ function browse(g,{type,mc,loader,q,act}){
   if(!D[i].length&&i===0)pg.innerHTML=`<span class="hint">${t('none')}</span>`;D[i].forEach(p=>pg.appendChild(card(p)))};
  async function wake(i){const pg=g.querySelector(`.pg[data-i="${i}"]`);if(!pg||pg.dataset.live==='1'||pg.dataset.busy)return;pg.dataset.want='1';
   if(!D[i]){pg.dataset.busy='1';pg.innerHTML=`<span class="hint">${t('loading')}</span>`;
-   try{const r=await api.inv('search',{q,type,mc,loader,page:i});if(g._tok!==tok)return;D[i]=r.hits;if((i+1)*24>=r.total||r.hits.length<24)end=true}
-   catch(e){if(g._tok!==tok)return;delete pg.dataset.busy;pg.innerHTML=`<span class="hint">${t('neterr')}</span>`;return}
+   try{const r=await api.inv('search',{q,type,mc,loader,page:i});if(g._tok!==tok)return;setOff(!!r.offline);D[i]=r.hits;if((i+1)*24>=r.total||r.hits.length<24)end=true}
+   catch(e){if(g._tok!==tok)return;setOff(true);delete pg.dataset.busy;pg.innerHTML=`<span class="hint">${t(e.message&&e.message.includes('e_offline')?'e_offline':'neterr')}</span>`;return}
    delete pg.dataset.busy}
   if(pg.dataset.want==='1')paint(i);
   if(i===D.length-1&&!end)addPage()}
@@ -169,10 +179,33 @@ function addInst(){
     I=await api.inv('inst:save',{name:m.q('#an1').value||t('newname'),version:m.q('#av1').value,loader:m.q('#al1').value,ram:S.ram,useMc:mc,optimize:!mc});
     sel=I[I.length-1].id;sfx.ok();draw();m.close()};}
   else{pane.innerHTML=`<input id="mq" placeholder="${t('search')}"><div class="bl one"></div>`;
-   const g=pane.querySelector('.bl'),f=()=>browse(g,{type:'modpack',loader:'fabric',q:m.q('#mq').value,
-    act:async p=>{const r=await api.inv('pack',{pid:p.id,title:p.title,icon:p.icon});if(r.ok){await reload();sel=I[I.length-1].id;draw()}return r}});
+   const g=pane.querySelector('.bl'),f=()=>browse(g,{type:'modpack',loader:'fabric',q:m.q('#mq').value,open:p=>packDetail(p)});
    m.q('#mq').oninput=debounce(f);f();}};
  m.qa('.seg button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;R()});R();
+}
+
+// ---------- modpack details: preview, version picker, real size ----------
+const mb=b=>b>=1048576?(b/1048576).toFixed(b>=1e8?0:1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n||0);
+async function packDetail(p){
+ const m=modal(`<div class="pd"><div class="pdh">${p.icon?`<img src="${esc(p.icon)}" onerror="this.style.visibility='hidden'">`:'<div class="ph"></div>'}<div><h2>${esc(p.title)}</h2>
+  <span class="hint">${t('by')} ${esc(p.author||'?')} · ${kfmt(p.dl)} ${t('dlcount')}</span></div></div>
+  <span class="hint" style="font-size:13px">${esc(p.desc)}</span><div class="gal"></div>
+  <label>${t('pickver')}<select id="pv1"><option>${t('loading')}</option></select></label><div id="psz" class="hint"></div>
+  <div class="row" style="padding:0"><button class="ghost" id="pb">${t('back')}</button><button class="btn" id="pi" disabled>${t('install')}</button></div></div>`);
+ m.q('#pb').onclick=addInst;
+ const info=await api.inv('pack:info',p.id);if(!m.q('#pv1'))return;
+ if(!info.ok||!info.versions.length){setOff(!info.ok);m.q('#pv1').innerHTML=`<option>${t(info.ok?'nover':'neterr')}</option>`;return}
+ setOff(false);
+ m.q('.gal').innerHTML=info.gallery.map(u=>`<img src="${esc(u)}" loading="lazy" onerror="this.remove()">`).join('');
+ const V=info.versions;m.q('#pv1').innerHTML=V.map((v,i)=>`<option value="${i}">${esc(v.mc)} · ${esc(v.number)}${v.type!=='release'?' ('+t(v.type)+')':''} · ${mb(v.size)}</option>`).join('');
+ const calc=async()=>{const v=V[+m.q('#pv1').value],z=m.q('#psz');z.textContent=t('calc');m.q('#pi').disabled=true;
+  const r=await api.inv('pack:size',{url:v.url,filename:v.filename});if(!m.q('#psz'))return;
+  z.textContent=r.ok?`${t('psize')} ${mb(r.bytes)} (${r.files} ${t('pfiles')})`:'';m.q('#pi').disabled=false};
+ m.q('#pv1').onchange=calc;calc();
+ m.q('#pi').onclick=async()=>{const b=m.q('#pi');b.disabled=true;b.dataset.busy='1';b.textContent=t('installing');
+  const r=await api.inv('pack',{pid:p.id,title:p.title,icon:p.icon,vid:V[+m.q('#pv1').value].id});
+  if(r.ok){sfx.ok();await reload();sel=I[I.length-1].id;draw();m.close()}else{delete b.dataset.busy;b.disabled=false;b.textContent=t('install');sfx.err();toast(r.err)}}
 }
 
 // ---------- edit instance ----------
@@ -250,6 +283,18 @@ function help(){const m=modal(`<h2>${t('helpt')}</h2><ul class="tips">${[1,2,3,4
  m.q('#nc').onclick=async()=>{const r=m.q('#nr');r.textContent='…';const a=await api.inv('netcheck');
   r.innerHTML=a.map(x=>`<span>${x.ok?'✓':'✗'} ${x.host} ${x.ok?x.ms+'ms':esc(x.err||'')}</span>`).join('')}}
 
+// ---------- fonts (Thmanyah for Arabic, Minecraft/pixel font for the block theme) + dirt texture ----------
+async function fonts(){const AR='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF',LT='U+0020-00FF,U+2022,U+2026';let css='';
+ (await api.inv('fonts')).forEach(f=>{const l=/lpixel/i.test(f),mc=/minecraft|mojang/i.test(f),w=/bold|black|heavy/i.test(f)?700:400,u=encodeURIComponent(f);
+  css+=`@font-face{font-family:'${l?'LPixel':mc?'MCFont':'Thmanyah'}';src:url('fonts/${u}');font-weight:${l||mc?400:w};unicode-range:${l||mc?LT:AR}}`});
+ css+=`@font-face{font-family:'Thmanyah';src:local('Thmanyah Sans'),local('Thmanyah'),local('ثمانية سانس');unicode-range:${AR}}`;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
+function dirt(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),pal=['#4a3626','#3f2e20','#54402d','#36281c','#5d4733','#463425'];
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=pal[(Math.random()*pal.length)|0];x.fillRect(i,j,1,1)}
+ document.documentElement.style.setProperty('--dirt',`url(${c.toDataURL()})`)}
+addEventListener('online',()=>setOff(false));addEventListener('offline',()=>setOff(true));
+setInterval(async()=>{if(!(await api.inv('online')))setOff(true)},15000);
+
 // ---------- actions ----------
 const A={add:addInst,root:()=>api.inv('folder'),settings,help,lang:()=>{S.lang=S.lang==='ar'?'en':'ar';saveS();apply()},
  launch:()=>go(sel),kill:()=>api.inv('kill',sel),edit:()=>edit(sel),folder:()=>api.inv('folder',sel),
@@ -260,10 +305,10 @@ const A={add:addInst,root:()=>api.inv('folder'),settings,help,lang:()=>{S.lang=S
 $$('[data-act]').forEach(b=>b.onclick=()=>A[b.dataset.act]());
 $('#acc').onclick=account;
 
-(async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');apply();ready=true;
+(async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');fonts();dirt();apply();ready=true;api.inv('online').then(o=>setOff(!o));
  if(!S.setup)wizard();else sfx.hello();
  api.inv('env').then(e=>ENV=e);api.inv('installed').then(a=>IN=new Set(a));
  api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;draw()}});
  api.inv('news').then(n=>{news=n||'';if(!run.size)draw()});
- api.inv('versions').then(v=>V=v).catch(()=>toast('verfail'));
+ api.inv('versions').then(v=>V=v).catch(()=>{V=[...IN]});
  if(pend)go(pend)})();

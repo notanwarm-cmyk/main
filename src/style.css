@@ -1,6 +1,6 @@
 :root{--bg:#09090b;--g:rgba(255,255,255,.05);--b:rgba(255,255,255,.1);--t:#f4f4f5;--m:#a1a1aa;--td:rtl;--ac:#fff;--onac:#09090b;--acrgb:255,255,255;--r:18px;--r2:10px}
-*{box-sizing:border-box;margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif}
-body{background:radial-gradient(1200px 600px at 80% -10%,#26262b,var(--bg) 65%);color:var(--t);height:100vh;overflow:hidden;font-size:14px}
+*{box-sizing:border-box;margin:0;font-family:inherit}
+body{font-family:Thmanyah,Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#26262b,var(--bg) 65%);color:var(--t);height:100vh;overflow:hidden;font-size:14px}
 #stars{position:fixed;inset:0;z-index:0}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .shell{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;direction:ltr}
@@ -114,18 +114,31 @@ html[data-style=glass] .btn,html[data-style=glass] .ghost,html[data-style=glass]
 html[data-style=glass] .ico{border-radius:24px;box-shadow:inset 0 2px 3px rgba(255,255,255,.7),0 10px 24px #0007}
 html[data-style=glass] .inst:hover,html[data-style=glass] .card:hover{transform:translateY(-4px) scale(1.02)}
 /* ===== Minecraft Blocks ===== */
-html[data-style=block]{--r:0px;--r2:0px;--g:#3b3b3b;--b:#000;--m:#bdbdbd}
-html[data-style=block] *{font-family:"Courier New",Consolas,monospace !important;border-radius:0 !important;letter-spacing:.2px}
-html[data-style=block] body{background:#2b2b2b repeating-conic-gradient(#303030 0 25%,#262626 0 50%) 0 0/48px 48px}
-html[data-style=block] .glass,html[data-style=block] .news,html[data-style=block] .acc,html[data-style=block] .md{backdrop-filter:none;background:#3b3b3b;border:3px solid #000;box-shadow:inset 3px 3px 0 #6e6e6e,inset -3px -3px 0 #1c1c1c,6px 6px 0 #0008}
-html[data-style=block] .md{background:#2f2f2f}
-html[data-style=block] .tb button,html[data-style=block] .ra button,html[data-style=block] .ghost,html[data-style=block] .seg button,html[data-style=block] .et button,html[data-style=block] .card button,html[data-style=block] .btn{background:#777;color:#fff;border:2px solid #000;box-shadow:inset 2px 2px 0 #b0b0b0,inset -2px -2px 0 #3d3d3d;text-shadow:2px 2px 0 #383838;font-weight:700}
-html[data-style=block] .tb button:hover,html[data-style=block] .ra button:hover:not(:disabled),html[data-style=block] .ghost:hover,html[data-style=block] .btn:hover,html[data-style=block] .card button:hover{background:rgba(var(--acrgb),.55);transform:none;box-shadow:inset 2px 2px 0 #fff8,inset -2px -2px 0 #0005}
+html[data-style=block]{--r:0px;--r2:0px;--g:#3a3a3a;--b:#000;--m:#d0d0d0}
+html[data-style=block] body{font-family:MCFont,LPixel,Thmanyah,monospace;font-size:16px;background:linear-gradient(#000a,#000a),var(--dirt) 0 0/64px 64px;image-rendering:pixelated;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
+html[data-style=block] *{border-radius:0 !important}
+html[data-style=block] svg{shape-rendering:crispEdges}
+html[data-style=block] .glass,html[data-style=block] .news,html[data-style=block] .md{backdrop-filter:none;background:#3a3a3a;border:3px solid #000;box-shadow:inset 3px 3px 0 #5e5e5e,inset -3px -3px 0 #1f1f1f,6px 6px 0 #0008}
+html[data-style=block] .md{background:#2e2e2e}
+html[data-style=block] .tb button,html[data-style=block] .ra button,html[data-style=block] .ghost,html[data-style=block] .seg button,html[data-style=block] .et button,html[data-style=block] .card button,html[data-style=block] .btn,html[data-style=block] .acc,html[data-style=block] .wc button{background:#707070;color:#fff;border:2px solid #000;box-shadow:inset 2px 2px 0 #b4b4b4,inset -2px -2px 0 #404040;text-shadow:2px 2px 0 #3e3e3e;transition:none;font-weight:400}
+html[data-style=block] .tb button:hover,html[data-style=block] .ra button:hover:not(:disabled),html[data-style=block] .ghost:hover,html[data-style=block] .btn:hover,html[data-style=block] .card button:hover,html[data-style=block] .acc:hover,html[data-style=block] .et button:hover,html[data-style=block] .seg button:hover,html[data-style=block] .wc button:hover{background:color-mix(in srgb,var(--ac) 45%,#707070);transform:none;box-shadow:inset 2px 2px 0 #fffa,inset -2px -2px 0 #0006}
+html[data-style=block] .wc .cl:hover{background:#c0392b}
 html[data-style=block] .ra button[data-act=launch]:not(:disabled),html[data-style=block] .seg button.on,html[data-style=block] .et button.on{background:var(--ac);color:var(--onac);text-shadow:none}
-html[data-style=block] .inst,html[data-style=block] .card,html[data-style=block] .fl,html[data-style=block] .sty,html[data-style=block] .welcome{background:#4a4a4a;border:3px solid #000;box-shadow:inset 3px 3px 0 #707070,inset -3px -3px 0 #2a2a2a}
-html[data-style=block] .inst.sel{background:#5a5a5a;border-color:var(--ac)}
-html[data-style=block] input:not([type=range]):not([type=checkbox]):not([type=color]),html[data-style=block] select,html[data-style=block] textarea{background:#000;border:2px solid #777;color:#fff}
-html[data-style=block] .ico{box-shadow:inset 3px 3px 0 #fff6,inset -3px -3px 0 #0006;border:3px solid #000;image-rendering:pixelated}
-html[data-style=block] .welcome h1,html[data-style=block] h1{-webkit-text-fill-color:#fff;background:none;text-shadow:3px 3px 0 #333}
+html[data-style=block] .ra button:disabled{opacity:.45}
+html[data-style=block] .inst,html[data-style=block] .card,html[data-style=block] .fl,html[data-style=block] .sty,html[data-style=block] .welcome,html[data-style=block] .seg{background:#4c4c4c;border:3px solid #000;box-shadow:inset 3px 3px 0 #747474,inset -3px -3px 0 #2b2b2b}
+html[data-style=block] .inst:hover,html[data-style=block] .card:hover{transform:none;background:#585858}
+html[data-style=block] .inst.sel{outline:3px solid var(--ac);outline-offset:-3px;background:#5a5a5a}
+html[data-style=block] input:not([type=range]):not([type=checkbox]):not([type=color]),html[data-style=block] select,html[data-style=block] textarea{background:#000;border:2px solid #a0a0a0;color:#fff;text-shadow:none}
+html[data-style=block] .ico{border:3px solid #000;box-shadow:inset 3px 3px 0 #fff7,inset -3px -3px 0 #0007}
+html[data-style=block] h1,html[data-style=block] .welcome h1{background:none;-webkit-text-fill-color:#fff;color:#fff;text-shadow:4px 4px 0 #333;letter-spacing:0}
 html[data-style=block] .pb{height:8px;background:#000}
-html[data-style=block] .tag i,html[data-style=block] .live{box-shadow:none}
+html[data-style=block] .tag,html[data-style=block] .offb{border:2px solid #000;background:#2b2b2b}
+html[data-style=block] .tag i,html[data-style=block] .live{box-shadow:none;border-radius:0}
+html[data-style=block] .brand{letter-spacing:2px}
+html[data-style=block] .inst b{font-size:16px}
+html[data-style=block] #toast{border:3px solid #000;box-shadow:inset 3px 3px 0 #fff8,inset -3px -3px 0 #0005;text-shadow:none}
+/* modpack details + offline badge */
+.card{cursor:pointer}.pd{display:flex;flex-direction:column;gap:14px}
+.pdh{display:flex;gap:14px;align-items:center}.pdh img,.pdh .ph{width:72px;height:72px;border-radius:16px;object-fit:cover;background:#ffffff14;flex:none}
+.pdh h2{padding:0}.gal{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.gal img{height:110px;border-radius:10px;border:1px solid var(--b);flex:none}
+.offb{display:flex;align-items:center;gap:6px;font-size:12px;color:#fbbf24;border:1px solid #fbbf2455;background:#fbbf2418;border-radius:99px;padding:5px 12px;-webkit-app-region:no-drag}
