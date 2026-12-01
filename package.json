@@ -23,16 +23,14 @@
     "files": [
       "src/**/*",
       "build/icon.png",
-      "package.json"
+      "package.json",
+      "!src/fonts/README.txt"
     ],
-
+    "asar": true,
     "compression": "maximum",
-    "electronLanguages": [
-      "en-US",
-      "ar"
-    ],
+    "electronLanguages": ["en-US"],
     "win": {
-      "target": "nsis",
+      "target": ["nsis"],
       "icon": "build/icon.png"
     },
     "nsis": {
@@ -42,7 +40,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "L Launcher",
       "runAfterFinish": true,
-      "artifactName": "L-Launcher-Setup.exe"
+      "artifactName": "L-Launcher-Setup.exe",
+      "differentialPackage": false
     }
   }
 }

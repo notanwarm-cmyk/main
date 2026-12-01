@@ -112,10 +112,15 @@ function draw(){
  $('#sr').textContent=`${t('playtime')} ${fmt(I.reduce((a,x)=>a+(x.played||0),0))}`;
  if(!run.size)$('#nt').textContent=OFF?t('offline'):news?`${t('latest')} ${news}`:t('loadingnews');
  const ob=$('#off');ob.hidden=!OFF;ob.textContent=t('offb');
- // account chip: real skin head only for a signed-in premium account, otherwise the black "?" skin
- const pr=S.mode==='premium',n=pr?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
- const av=$('#av'),real=pr&&pid;av.hidden=!real;$('#qav').hidden=!!real;
- if(real){av.onerror=()=>{av.hidden=true;$('#qav').hidden=false};av.src=`https://mc-heads.net/avatar/${pid}/32`}
+ // account chip: real skin when premium + logged in; hide black "?" head
+ const pr=S.mode==='premium',logged=!!(pname&&pid),n=pr?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
+ const av=$('#av'),qav=$('#qav'),showSkin=pr&&logged;
+ av.hidden=!showSkin;qav.hidden=!!showSkin;
+ if(showSkin){
+  av.onerror=()=>{av.hidden=true;qav.hidden=false};
+  const id=String(pid).replace(/-/g,'');
+  av.src=`https://mc-heads.net/avatar/${id}/40`;
+ }
 }
 function setOff(v){if(OFF!==v){OFF=v;draw()}}
 const reload=async()=>{I=await api.inv('inst:list');if(sel&&!cur())sel=null;draw()};
@@ -155,8 +160,8 @@ function browse(g,{type,mc,loader,q,act,open}){
   if(!D[i].length&&i===0)pg.innerHTML=`<span class="hint">${t('none')}</span>`;D[i].forEach(p=>pg.appendChild(card(p)))};
  async function wake(i){const pg=g.querySelector(`.pg[data-i="${i}"]`);if(!pg||pg.dataset.live==='1'||pg.dataset.busy)return;pg.dataset.want='1';
   if(!D[i]){pg.dataset.busy='1';pg.innerHTML=`<span class="hint">${t('loading')}</span>`;
-   try{const r=await api.inv('search',{q,type,mc,loader,page:i});if(g._tok!==tok)return;setOff(!!r.offline);D[i]=r.hits;if((i+1)*24>=r.total||r.hits.length<24)end=true}
-   catch(e){if(g._tok!==tok)return;setOff(true);delete pg.dataset.busy;pg.innerHTML=`<span class="hint">${t(e.message&&e.message.includes('e_offline')?'e_offline':'neterr')}</span>`;return}
+   try{const r=await api.inv('search',{q,type,mc,loader,page:i});if(g._tok!==tok)return;if(r.offline)setOff(true);D[i]=r.hits;if((i+1)*24>=r.total||r.hits.length<24)end=true}
+   catch(e){if(g._tok!==tok)return;delete pg.dataset.busy;const off=e.message&&e.message.includes('e_offline');if(off)setOff(true);pg.innerHTML=`<span class="hint">${t(off?'e_offline':'neterr')}</span>`;return}
    delete pg.dataset.busy}
   if(pg.dataset.want==='1')paint(i);
   if(i===D.length-1&&!end)addPage()}
@@ -196,8 +201,7 @@ async function packDetail(p){
   <div class="row" style="padding:0"><button class="ghost" id="pb">${t('back')}</button><button class="btn" id="pi" disabled>${t('install')}</button></div></div>`);
  m.q('#pb').onclick=addInst;
  const info=await api.inv('pack:info',p.id);if(!m.q('#pv1'))return;
- if(!info.ok||!info.versions.length){setOff(!info.ok);m.q('#pv1').innerHTML=`<option>${t(info.ok?'nover':'neterr')}</option>`;return}
- setOff(false);
+ if(!info.ok||!info.versions.length){m.q('#pv1').innerHTML=`<option>${t(info.ok?'nover':'neterr')}</option>`;return}
  m.q('.gal').innerHTML=info.gallery.map(u=>`<img src="${esc(u)}" loading="lazy" onerror="this.remove()">`).join('');
  const V=info.versions;m.q('#pv1').innerHTML=V.map((v,i)=>`<option value="${i}">${esc(v.mc)} · ${esc(v.number)}${v.type!=='release'?' ('+t(v.type)+')':''} · ${mb(v.size)}</option>`).join('');
  const calc=async()=>{const v=V[+m.q('#pv1').value],z=m.q('#psz');z.textContent=t('calc');m.q('#pi').disabled=true;
@@ -276,22 +280,28 @@ function account(){const m=modal(`<h2>${t('account')}</h2><div class="seg"><butt
  const R=()=>{m.qa('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));m.q('#un').style.display=S.mode==='cracked'?'':'none';m.q('#lg').style.display=S.mode==='premium'?'':'none'};
  m.qa('.seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveS();R();draw()});
  m.q('#un').oninput=e=>{S.username=e.target.value;saveS();draw()};
- m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');pname=r.name;pid=r.id;sfx.ok();toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
+ m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');S.mode='premium';pname=r.name;pid=r.id;saveS();sfx.ok();toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
 function help(){const m=modal(`<h2>${t('helpt')}</h2><ul class="tips">${[1,2,3,4,5].map(n=>`<li>${t('tip'+n)}</li>`).join('')}</ul>
  <button class="ghost" id="nc">${ic('globe')}${t('netcheck')}</button><div id="nr" class="hint" style="display:flex;flex-direction:column;gap:4px;direction:ltr"></div>`);
  m.q('#nc').onclick=async()=>{const r=m.q('#nr');r.textContent='…';const a=await api.inv('netcheck');
   r.innerHTML=a.map(x=>`<span>${x.ok?'✓':'✗'} ${x.host} ${x.ok?x.ms+'ms':esc(x.err||'')}</span>`).join('')}}
 
 // ---------- fonts (Thmanyah for Arabic, Minecraft/pixel font for the block theme) + dirt texture ----------
-async function fonts(){const LT='U+0020-00FF,U+2022,U+2026';let css='';
- (await api.inv('fonts')).forEach(f=>{const l=/lpixel/i.test(f),mc=/minecraft|mojang/i.test(f);if(!l&&!mc)return;const u=encodeURIComponent(f);
-  css+=`@font-face{font-family:'${l?'LPixel':'MCFont'}';src:url('fonts/${u}');font-weight:400;unicode-range:${LT}}`});
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
+async function fonts(){
+ const link=document.createElement('link');
+ link.rel='stylesheet';
+ link.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
+ document.head.appendChild(link);
+ const LT='U+0020-00FF,U+2022,U+2026';let css='';
+ try{(await api.inv('fonts')).forEach(f=>{const l=/lpixel/i.test(f),mc=/minecraft|mojang/i.test(f);if(!l&&!mc)return;const u=encodeURIComponent(f);
+  css+=`@font-face{font-family:'${l?'LPixel':'MCFont'}';src:url('fonts/${u}');font-weight:400;unicode-range:${LT}}`})}catch{}
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)
+}
 function dirt(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),pal=['#4a3626','#3f2e20','#54402d','#36281c','#5d4733','#463425'];
  for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=pal[(Math.random()*pal.length)|0];x.fillRect(i,j,1,1)}
  document.documentElement.style.setProperty('--dirt',`url(${c.toDataURL()})`)}
 addEventListener('online',()=>setOff(false));addEventListener('offline',()=>setOff(true));
-setInterval(async()=>{if(!(await api.inv('online')))setOff(true)},15000);
+setInterval(async()=>{const o=await api.inv('online');setOff(!o)},10000);
 
 // ---------- actions ----------
 const A={add:addInst,root:()=>api.inv('folder'),settings,help,
@@ -306,7 +316,7 @@ $('#acc').onclick=account;
 (async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');fonts();dirt();apply();ready=true;api.inv('online').then(o=>setOff(!o));
  if(!S.setup)wizard();else sfx.hello();
  api.inv('env').then(e=>ENV=e);api.inv('installed').then(a=>IN=new Set(a));
- api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;draw()}});
+ api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;if(r.name){S.mode='premium';saveS()}draw()}});
  api.inv('news').then(n=>{news=n||'';if(!run.size)draw()});
  api.inv('versions').then(v=>V=v).catch(()=>{V=[...IN]});
  if(pend)go(pend)})();
