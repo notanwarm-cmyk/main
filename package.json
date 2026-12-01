@@ -2,10 +2,11 @@
   "name": "l-launcher",
   "version": "1.0.0",
   "description": "L Launcher - Minecraft launcher (Premium + Cracked)",
+  "author": "L",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable"
+    "build": "electron-builder --win nsis"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
@@ -19,7 +20,18 @@
   "build": {
     "appId": "com.l.launcher",
     "productName": "L Launcher",
-    "files": ["src/**/*", "package.json"],
-    "win": { "target": "portable", "artifactName": "L Launcher.exe" }
+    "files": ["src/**/*", "build/icon.png", "package.json"],
+    "compression": "maximum",
+    "electronLanguages": ["en-US", "ar"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "L Launcher",
+      "runAfterFinish": true,
+      "artifactName": "L-Launcher-Setup.exe"
+    }
   }
 }
