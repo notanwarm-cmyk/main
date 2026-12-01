@@ -31,7 +31,7 @@ function iconUrl(u){if(!u||u.startsWith('file:'))return u;let ext='.png';try{ext
   if(net.isOnline())dl(u,f).catch(()=>{});return u}
 const pool=async(a,n,fn)=>{let i=0;await Promise.all(Array.from({length:Math.min(n,a.length)},async()=>{while(i<a.length){const x=a[i++];await fn(x)}}))};
 const ram=Math.max(2048,Math.min(6144,Math.floor(os.totalmem()/1048576/2/512)*512));
-const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'ar',registry:'',style:'classic',accent:'#ffffff',setup:false,sound:true,vol:.5};
+const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'en',registry:'',style:'classic',accent:'#ffffff',setup:false,sound:true,vol:.5};
 const load=()=>{try{return {...DEF,...JSON.parse(fs.readFileSync(CFG))}}catch{return {...DEF}}};
 const save=s=>{fs.mkdirSync(ROOT,{recursive:true});fs.writeFileSync(CFG,JSON.stringify(s,null,1));};
 let account=null,accName='',win;
