@@ -19,6 +19,7 @@
   "build": {
     "appId": "com.l.launcher",
     "productName": "L Launcher",
+    "publish": null,
     "files": [
       "src/**/*",
       "build/icon.png",

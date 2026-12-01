@@ -84,6 +84,25 @@ document.addEventListener('click',e=>{if(e.target.closest('button,.inst,.sty,.sw
    g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'transparent');x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x+90,s.y-45);x.stroke();}
   requestAnimationFrame(f)})(0);})();
 
+// ---------- Christmas snowflakes ----------
+(()=>{const box=$('#snow');if(!box)return;
+ const glyphs=['❄','❅','❆','✦','✧','·','•'];
+ const N=48;
+ for(let i=0;i<N;i++){
+  const el=document.createElement('span');
+  el.className='flake';
+  el.textContent=glyphs[i%glyphs.length];
+  const size=8+Math.random()*16;
+  const left=Math.random()*100;
+  const dur=9+Math.random()*14;
+  const delay=-Math.random()*dur;
+  const drift=(Math.random()*80-40)+'px';
+  const op=.35+Math.random()*.55;
+  el.style.cssText=`left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift};opacity:${op}`;
+  box.appendChild(el);
+ }
+})();
+
 // ---------- modal ----------
 function modal(html,cls='',locked=false){
  const o=$('#modal');o.innerHTML=`<div class="md glass ${cls}">${locked?'':`<button class="mx">${ic('x')}</button>`}${html}</div>`;
