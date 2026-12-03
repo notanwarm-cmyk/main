@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L Launcher — Minecraft Launcher</title>
+<style>
+:root{--ac:#fff;--t:#f4f4f5;--m:#a1a1aa;--b:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Thmanyah,Tajawal,Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 700px at 75% -10%,#2a2a30,#09090b 65%);color:var(--t);min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.w{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:22px 20px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:3px;font-weight:700}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#fff,#8e8e98);color:#09090b;display:grid;place-items:center;font-weight:800;letter-spacing:0}
+button.lang{background:rgba(255,255,255,.07);border:1px solid var(--b);color:#fff;padding:8px 16px;border-radius:99px;cursor:pointer;backdrop-filter:blur(14px);font:inherit;transition:.2s}
+button.lang:hover{background:rgba(255,255,255,.16)}
+.hero{text-align:center;padding:30px 0 10px;animation:rise .8s both}
+h1{font-size:clamp(44px,9vw,84px);font-weight:800;letter-spacing:-2px;background:linear-gradient(180deg,#fff,#8e8e98);-webkit-background-clip:text;color:transparent;line-height:1.05}
+.sub{color:var(--m);font-size:18px;max-width:560px;margin:18px auto 34px;line-height:1.7}
+.dl{display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff,#b9b9c2);color:#09090b;padding:18px 40px;border-radius:99px;font-size:19px;font-weight:700;text-decoration:none;transition:.25s;box-shadow:0 10px 50px rgba(255,255,255,.14)}
+.dl:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 18px 60px rgba(255,255,255,.28)}
+.dl svg{width:22px;height:22px;fill:none;stroke:#09090b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.meta{margin-top:16px;color:var(--m);font-size:13px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:70px}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--b);border-radius:22px;padding:24px;backdrop-filter:blur(26px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:.3s;animation:rise .8s both}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.3)}
+.card h3{font-size:17px;margin-bottom:8px}.card p{color:var(--m);line-height:1.7;font-size:14px}
+.note{margin-top:46px;text-align:center;color:var(--m);font-size:13px;line-height:1.9;background:rgba(255,255,255,.05);border:1px solid var(--b);border-radius:18px;padding:18px}
+@keyframes rise{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+</style></head><body>
+<canvas id="st"></canvas>
+<div class="w">
+ <nav><div class="brand"><span class="logo">L</span>L LAUNCHER</div><button class="lang" id="lg"></button></nav>
+ <section class="hero">
+  <h1>L Launcher</h1>
+  <p class="sub" id="sub"></p>
+  <a class="dl" id="dl" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span id="dlt"></span></a>
+  <div class="meta"><span id="m1"></span><span id="m2"></span><span id="m3"></span></div>
+ </section>
+ <section class="grid" id="fs"></section>
+ <div class="note" id="note"></div>
+</div>
+<script>
+const FALLBACK='notanwarm-cmyk/main';
+let repo=FALLBACK;const mm=location.hostname.match(/^(.+)\.github\.io$/);
+if(mm){const r=location.pathname.split('/')[1];if(r)repo=mm[1]+'/'+r}
+const URL_SETUP=`https://github.com/${repo}/releases/latest/download/L-Launcher-Setup.exe`;
+const T={ar:{sub:'لانشر ماينكرافت خفيف وسريع: أصلي وكراك، مودات ومودباكات حسب إصدارك، تحسين تلقائي للأداء، وثيمات بشكل خرافي.',dl:'تحميل المثبّت',
+ m1:'ويندوز 10 / 11 (64-بت)',m2:'مثبّت صغير جداً — الباقي يتحمل أثناء التثبيت',m3:'مجاني',
+ f:[['أصلي وكراك','سجّل دخول Microsoft أو العب بأي اسم. السكن يظهر للحساب الأصلي فقط.'],
+ ['Fabric وتحسين تلقائي','مودات أداء مثل Sodium وLithium تتثبت لوحدها مع إعدادات JVM محسّنة لتدخل اللعبة بسرعة.'],
+ ['مودات ومودباكات على إصدارك','تصفح لا نهائي من Modrinth، مع معاينة المودباك وحجمه الحقيقي واختيار الإصدار قبل التحميل.'],
+ ['يشتغل بدون إنترنت','نسخك المحمّلة تشتغل أوفلاين، ونتائج المودات وأيقوناتها تظهر حتى بدون نت.'],
+ ['ثلاثة ستايلات','كلاسيكي، زجاج سائل، أو مربعات ماينكرافت — مع ألوان تختارها بنفسك وأصوات تفاعلية.'],
+ ['عربي وإنجليزي','واجهة كاملة بلغتين، وتجهيز Java تلقائي بدون ما تثبّت شيء.']],
+ note:'إذا ظهر تحذير SmartScreen من ويندوز اضغط «مزيد من المعلومات» ثم «تشغيل على أي حال» — المثبّت غير موقّع رقمياً. عند التثبيت يسألك اللانشر عن مكان التثبيت قبل التحميل.',lang:'English'},
+en:{sub:'A light, fast Minecraft launcher: Premium & Cracked, mods and modpacks matched to your version, automatic performance tuning, and gorgeous themes.',dl:'Download Setup',
+ m1:'Windows 10 / 11 (64-bit)',m2:'Tiny installer — the rest downloads during setup',m3:'Free',
+ f:[['Premium & Cracked','Sign in with Microsoft or play with any name. Skin avatar shows for premium accounts only.'],
+ ['Fabric + auto optimization','Performance mods like Sodium and Lithium install themselves, with tuned JVM flags for fast startup.'],
+ ['Mods & modpacks for your version','Endless Modrinth browsing with modpack preview, real download size and version picker.'],
+ ['Works offline','Downloaded instances run offline, and browsed mods keep their icons without internet.'],
+ ['Three styles','Classic, Liquid Glass or Minecraft Blocks — with your own accent color and interactive sounds.'],
+ ['Arabic & English','Full bilingual UI, and Java is set up automatically — nothing to install.']],
+ note:'If Windows SmartScreen shows a warning, click “More info” then “Run anyway” — the installer is not code-signed. During setup it asks where to install before downloading.',lang:'العربية'}};
+let L=(navigator.language||'').startsWith('ar')?'ar':'en';
+function render(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+ $('sub').textContent=t.sub;$('dlt').textContent=t.dl;$('m1').textContent=t.m1;$('m2').textContent=t.m2;$('m3').textContent=t.m3;$('note').textContent=t.note;$('lg').textContent=t.lang;
+ $('fs').innerHTML=t.f.map((f,i)=>`<div class="card" style="animation-delay:${i*70}ms"><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('')}
+function $(i){return document.getElementById(i)}
+$('dl').href=URL_SETUP;$('lg').onclick=()=>{L=L==='ar'?'en':'ar';render()};render();
+// stars
+(()=>{const c=$('st'),x=c.getContext('2d');let W,H,s=[],sh=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();onresize=rs;
+ for(let i=0;i<190;i++)s.push({x:Math.random()*2400,y:Math.random()*1400,r:Math.random()*1.4+.3,v:Math.random()*.22+.04,p:Math.random()*6});
+ (function f(q){x.clearRect(0,0,W,H);for(const a of s){a.x-=a.v;if(a.x<0)a.x=W;x.fillStyle=`rgba(255,255,255,${.3+.7*Math.abs(Math.sin(q/900+a.p))})`;x.beginPath();x.arc(a.x%W,a.y%H,a.r,0,7);x.fill()}
+  if(Math.random()<.008)sh.push({x:Math.random()*W,y:Math.random()*H*.5,l:0});sh=sh.filter(a=>a.l<40);
+  for(const a of sh){a.l++;a.x-=14;a.y+=7;const g=x.createLinearGradient(a.x,a.y,a.x+90,a.y-45);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'transparent');x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(a.x+90,a.y-45);x.stroke()}
+  requestAnimationFrame(f)})(0)})();
+// live info from the latest GitHub release
+fetch(`https://api.github.com/repos/${repo}/releases/latest`).then(r=>r.json()).then(j=>{
+ const a=(j.assets||[]),z=a.find(x=>x.name==='L-Launcher-App.zip'),s=a.find(x=>x.name==='L-Launcher-Setup.exe');
+ if(s)$('m2').textContent=(L==='ar'?'المثبّت ':'Installer ')+(s.size/1048576<1?Math.round(s.size/1024)+' KB':(s.size/1048576).toFixed(1)+' MB')+(z?(L==='ar'?' + تنزيل ':' + ')+Math.round(z.size/1048576)+' MB':'');
+ if(j.published_at)$('m3').textContent=(L==='ar'?'آخر تحديث: ':'Updated: ')+new Date(j.published_at).toLocaleDateString()}).catch(()=>{});
+</script></body></html>

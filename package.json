@@ -5,7 +5,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win nsis"
+    "build": "electron-builder --win dir --publish never"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
@@ -19,29 +19,20 @@
   "build": {
     "appId": "com.l.launcher",
     "productName": "L Launcher",
-    "publish": null,
     "files": [
       "src/**/*",
       "build/icon.png",
-      "package.json",
-      "!src/fonts/README.txt"
+      "package.json"
     ],
-    "asar": true,
     "compression": "maximum",
-    "electronLanguages": ["en-US"],
+    "electronLanguages": [
+      "en-US",
+      "ar"
+    ],
     "win": {
-      "target": ["nsis"],
+      "target": "dir",
       "icon": "build/icon.png"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "createDesktopShortcut": "always",
-      "createStartMenuShortcut": true,
-      "shortcutName": "L Launcher",
-      "runAfterFinish": true,
-      "artifactName": "L-Launcher-Setup.exe",
-      "differentialPackage": false
     }
-  }
+  },
+  "author": "L"
 }

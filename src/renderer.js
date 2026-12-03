@@ -1,7 +1,25 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let S,I=[],V=[],IN=new Set(),ENV={},sel=null,news='',tm,ready=false,pend=null,pname='',pid='',lastKey='',OFF=false;const run=new Set();
-const T={
- add_inst:'Add Instance',folders:'Folders',settings:'Settings',help:'Help',
+const T={ar:{add_inst:'إضافة نسخة',folders:'المجلدات',settings:'الإعدادات',help:'مساعدة',
+ r_launch:'تشغيل',r_kill:'إيقاف',r_edit:'تعديل',r_folder:'المجلد',r_export:'تصدير',r_copy:'نسخ',r_delete:'حذف',r_short:'إنشاء اختصار',
+ welcome:'أهلاً بك!',welcome2:'اضغط «إضافة نسخة» للبدء.',nosel:'لم يتم اختيار نسخة',selected:'المحدد:',playtime:'إجمالي وقت اللعب:',never:'لم تُلعب بعد',last:'آخر لعب:',
+ n_mod:'مودات',n_rp:'ريسورس باك',n_sh:'شيدرز',n_set:'الإعدادات',custom:'مخصصة',modrinth:'مودباكات Modrinth',name:'الاسم',version:'الإصدار',loader:'اللودر',
+ create:'إنشاء',newname:'نسخة جديدة',browse:'تصفح',installed:'المثبّت',empty:'لا يوجد شيء هنا.',ram:'الرام',opt:'تحسين الأداء التلقائي (مودات أداء + JVM Flags + إعدادات خفيفة)',
+ java:'مسار Java (اختياري)',lang:'اللغة',defram:'الرام الافتراضي للنسخ الجديدة',account:'الحساب',cracked:'كراك',premium:'أصلي',uname:'اسم اللاعب',login:'تسجيل دخول Microsoft',
+ search:'ابحث…',install:'تحميل',installing:'جاري…',done:'تم',loading:'جاري التحميل…',none:'ما لقينا نتائج.',neterr:'خطأ بالاتصال، تأكد من الإنترنت.',
+ needfabric:'غيّر اللودر إلى Fabric لتحميل المودات.',compat:'متوافق مع',installedt:'تم تثبيت',logged:'تم تسجيل الدخول:',loginfail:'فشل تسجيل الدخول',
+ verfail:'تعذر جلب قائمة الإصدارات',ended:'انتهت اللعبة',dl:'تحميل',exported:'تم التصدير إلى سطح المكتب',shortok:'تم إنشاء اختصار على سطح المكتب',
+ confdel:'حذف هذه النسخة وكل ملفاتها نهائياً؟',helpt:'مساعدة',loadingnews:'جاري تحميل الأخبار…',latest:'آخر تحديث للعبة:',
+ tip1:'اللانشر يجهّز Java تلقائياً، ما تحتاج تثبّت شيء.',tip2:'اختر Fabric عند إنشاء النسخة لتحميل المودات وتفعيل التحسين التلقائي.',
+ tip3:'المودات والريسورس باكات تُفلتر تلقائياً حسب إصدار النسخة.',tip4:'الحساب الأصلي: سجّل دخول Microsoft. الكراك: اكتب اسمك فقط.',tip5:'دبل كليك على النسخة لتشغيلها بسرعة.',
+ useMc:'استخدم مجلد .minecraft الحالي (يحافظ على عوالمك ومودّاتك)',foundmc:'تم العثور على ماينكرافت مثبتة — سيتم استخدام ملفاتها بدون تحميل من جديد ✓',
+ crash_t:'اللعبة أغلقت بشكل غير متوقع',crash_d:'آخر سطور السجل:',safe:'إعادة التشغيل في الوضع الآمن',registry:'رابط سيرفر لاعبي L Launcher (اختياري)',
+ appearance:'المظهر',st_classic:'كلاسيكي',st_glass:'زجاج سائل',st_block:'مربعات ماينكرافت',accent:'اللون الرئيسي',sound:'الأصوات',volume:'مستوى الصوت',game:'اللعبة',
+ wiz_t:'أهلاً بك في L Launcher',wiz_d:'اختر ستايل وألوان اللانشر. تقدر تغيّرها لاحقاً من الإعدادات.',wiz_done:'ابدأ',netcheck:'فحص الاتصال بالإنترنت',
+ s_opt:'تحسين الأداء: تثبيت مودات الأداء (مرة واحدة فقط)…',s_fabric:'تجهيز Fabric…',s_files:'تجهيز الملفات…',s_running:'اللعبة شغالة',s_starting:'جاري التشغيل…',
+ s_java:'تجهيز Java تلقائياً (مرة واحدة فقط)…',s_base:'التحقق من ملفات اللعبة…',
+ e_net:'تعذر الاتصال بـ',e_nover:'لا يوجد إصدار متوافق مع',e_nopack:'لا يوجد إصدار Fabric لهذا المودباك',e_nofabric:'Fabric غير متوفر لهذا الإصدار',e_login:'سجّل دخول Microsoft أولاً',e_java:'تعذر تجهيز Java',e_fail:'فشل تشغيل اللعبة'},
+en:{add_inst:'Add Instance',folders:'Folders',settings:'Settings',help:'Help',
  r_launch:'Launch',r_kill:'Kill',r_edit:'Edit',r_folder:'Folder',r_export:'Export',r_copy:'Copy',r_delete:'Delete',r_short:'Create Shortcut',
  welcome:'Welcome!',welcome2:'Click "Add Instance" to get started.',nosel:'No instance selected',selected:'Selected:',playtime:'Total playtime:',never:'Never played',last:'Last played:',
  n_mod:'Mods',n_rp:'Resource Packs',n_sh:'Shaders',n_set:'Settings',custom:'Custom',modrinth:'Modrinth Modpacks',name:'Name',version:'Version',loader:'Loader',
@@ -19,11 +37,12 @@ const T={
  wiz_t:'Welcome to L Launcher',wiz_d:'Pick a style and colors. You can change them later in Settings.',wiz_done:'Start',netcheck:'Check internet connection',
  s_opt:'Optimizing: installing performance mods (one time only)…',s_fabric:'Preparing Fabric…',s_files:'Preparing files…',s_running:'Game running',s_starting:'Starting…',
  s_java:'Setting up Java automatically (one time only)…',s_base:'Verifying game files…',
- e_net:'Cannot reach',e_nover:'No compatible version for',e_nopack:'No Fabric version of this modpack',e_nofabric:'Fabric is not available for this version',e_login:'Sign in with Microsoft first',e_java:'Could not set up Java',e_fail:'Failed to start the game',
- offline:'Offline mode — you can play with downloaded files',offb:'Offline',view:'View',pickver:'Choose version',back:'Back',prep:'Preparing files',
- psize:'Approx. size:',calc:'Calculating size…',pfiles:'files',e_offline:'No connection and no saved results for this search',dlcount:'downloads',by:'by',rel:'release',beta:'beta',alpha:'alpha',nover:'No versions'
-};
-const t=k=>{k=String(k);const i=k.indexOf(':'),c=i<0?k:k.slice(0,i),a=i<0?'':k.slice(i+1),v=T[c];return v?v+(a?' '+a:''):k};
+ e_net:'Cannot reach',e_nover:'No compatible version for',e_nopack:'No Fabric version of this modpack',e_nofabric:'Fabric is not available for this version',e_login:'Sign in with Microsoft first',e_java:'Could not set up Java',e_fail:'Failed to start the game'}};
+Object.assign(T.ar,{offline:'وضع بدون إنترنت — تقدر تلعب بالملفات المحمّلة',offb:'بدون إنترنت',view:'عرض',pickver:'اختر الإصدار',back:'رجوع',prep:'تجهيز الملفات',
+ psize:'الحجم التقريبي:',calc:'جاري حساب الحجم…',pfiles:'ملف',e_offline:'لا يوجد اتصال ولا نتائج محفوظة لهذا البحث',dlcount:'تحميل',by:'بواسطة',rel:'مستقر',beta:'تجريبي',alpha:'ألفا',nover:'لا توجد إصدارات'});
+Object.assign(T.en,{offline:'Offline mode — you can play with downloaded files',offb:'Offline',view:'View',pickver:'Choose version',back:'Back',prep:'Preparing files',
+ psize:'Approx. size:',calc:'Calculating size…',pfiles:'files',e_offline:'No connection and no saved results for this search',dlcount:'downloads',by:'by',rel:'release',beta:'beta',alpha:'alpha',nover:'No versions'});
+const t=k=>{k=String(k);const i=k.indexOf(':'),c=i<0?k:k.slice(0,i),a=i<0?'':k.slice(i+1),v=(T[S.lang]||T.ar)[c];return v?v+(a?' '+a:''):k};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const toast=x=>{const e=$('#toast');e.textContent=t(x);e.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('show'),3600)};
@@ -65,26 +84,6 @@ document.addEventListener('click',e=>{if(e.target.closest('button,.inst,.sty,.sw
    g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'transparent');x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x+90,s.y-45);x.stroke();}
   requestAnimationFrame(f)})(0);})();
 
-// ---------- Christmas snowflakes (image flakes) ----------
-(()=>{const box=$('#snow');if(!box)return;
- const N=36;
- for(let i=0;i<N;i++){
-  const el=document.createElement('img');
-  el.className='flake';
-  el.src='snowflake.png';
-  el.alt='';
-  const size=12+Math.random()*22;
-  const left=Math.random()*100;
-  const dur=10+Math.random()*16;
-  const delay=-Math.random()*dur;
-  const drift=(Math.random()*100-50)+'px';
-  const op=.45+Math.random()*.5;
-  const spin=20+Math.random()*40;
-  el.style.cssText=`left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift};--spin:${spin}s;opacity:${op}`;
-  box.appendChild(el);
- }
-})();
-
 // ---------- modal ----------
 function modal(html,cls='',locked=false){
  const o=$('#modal');o.innerHTML=`<div class="md glass ${cls}">${locked?'':`<button class="mx">${ic('x')}</button>`}${html}</div>`;
@@ -94,9 +93,9 @@ function modal(html,cls='',locked=false){
 }
 
 // ---------- main render ----------
-function apply(){document.documentElement.lang='en';document.documentElement.dir='ltr';
- document.documentElement.style.setProperty('--td','ltr');theme();
- $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));draw();}
+function apply(){const r=S.lang==='ar';document.documentElement.lang=S.lang;document.documentElement.dir=r?'rtl':'ltr';
+ document.documentElement.style.setProperty('--td',r?'rtl':'ltr');theme();
+ $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('#langl').textContent=r?'EN':'عربي';draw();}
 function draw(){
  const c=$('#cen'),key=I.map(i=>i.id).join(),isNew=key!==lastKey;lastKey=key;
  c.classList.toggle('empty',!I.length);
@@ -112,15 +111,10 @@ function draw(){
  $('#sr').textContent=`${t('playtime')} ${fmt(I.reduce((a,x)=>a+(x.played||0),0))}`;
  if(!run.size)$('#nt').textContent=OFF?t('offline'):news?`${t('latest')} ${news}`:t('loadingnews');
  const ob=$('#off');ob.hidden=!OFF;ob.textContent=t('offb');
- // account chip: real skin when premium + logged in; hide black "?" head
- const pr=S.mode==='premium',logged=!!(pname&&pid),n=pr?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
- const av=$('#av'),qav=$('#qav'),showSkin=pr&&logged;
- av.hidden=!showSkin;qav.hidden=!!showSkin;
- if(showSkin){
-  av.onerror=()=>{av.hidden=true;qav.hidden=false};
-  const id=String(pid).replace(/-/g,'');
-  av.src=`https://mc-heads.net/avatar/${id}/40`;
- }
+ // account chip: real skin head only for a signed-in premium account, otherwise the black "?" skin
+ const pr=S.mode==='premium',n=pr?(pname||t('premium')):(S.username||'Player');$('#an').textContent=n;
+ const av=$('#av'),real=pr&&pid;av.hidden=!real;$('#qav').hidden=!!real;
+ if(real){av.onerror=()=>{av.hidden=true;$('#qav').hidden=false};av.src=`https://mc-heads.net/avatar/${pid}/32`}
 }
 function setOff(v){if(OFF!==v){OFF=v;draw()}}
 const reload=async()=>{I=await api.inv('inst:list');if(sel&&!cur())sel=null;draw()};
@@ -160,8 +154,8 @@ function browse(g,{type,mc,loader,q,act,open}){
   if(!D[i].length&&i===0)pg.innerHTML=`<span class="hint">${t('none')}</span>`;D[i].forEach(p=>pg.appendChild(card(p)))};
  async function wake(i){const pg=g.querySelector(`.pg[data-i="${i}"]`);if(!pg||pg.dataset.live==='1'||pg.dataset.busy)return;pg.dataset.want='1';
   if(!D[i]){pg.dataset.busy='1';pg.innerHTML=`<span class="hint">${t('loading')}</span>`;
-   try{const r=await api.inv('search',{q,type,mc,loader,page:i});if(g._tok!==tok)return;if(r.offline)setOff(true);D[i]=r.hits;if((i+1)*24>=r.total||r.hits.length<24)end=true}
-   catch(e){if(g._tok!==tok)return;delete pg.dataset.busy;const off=e.message&&e.message.includes('e_offline');if(off)setOff(true);pg.innerHTML=`<span class="hint">${t(off?'e_offline':'neterr')}</span>`;return}
+   try{const r=await api.inv('search',{q,type,mc,loader,page:i});if(g._tok!==tok)return;setOff(!!r.offline);D[i]=r.hits;if((i+1)*24>=r.total||r.hits.length<24)end=true}
+   catch(e){if(g._tok!==tok)return;setOff(true);delete pg.dataset.busy;pg.innerHTML=`<span class="hint">${t(e.message&&e.message.includes('e_offline')?'e_offline':'neterr')}</span>`;return}
    delete pg.dataset.busy}
   if(pg.dataset.want==='1')paint(i);
   if(i===D.length-1&&!end)addPage()}
@@ -201,7 +195,8 @@ async function packDetail(p){
   <div class="row" style="padding:0"><button class="ghost" id="pb">${t('back')}</button><button class="btn" id="pi" disabled>${t('install')}</button></div></div>`);
  m.q('#pb').onclick=addInst;
  const info=await api.inv('pack:info',p.id);if(!m.q('#pv1'))return;
- if(!info.ok||!info.versions.length){m.q('#pv1').innerHTML=`<option>${t(info.ok?'nover':'neterr')}</option>`;return}
+ if(!info.ok||!info.versions.length){setOff(!info.ok);m.q('#pv1').innerHTML=`<option>${t(info.ok?'nover':'neterr')}</option>`;return}
+ setOff(false);
  m.q('.gal').innerHTML=info.gallery.map(u=>`<img src="${esc(u)}" loading="lazy" onerror="this.remove()">`).join('');
  const V=info.versions;m.q('#pv1').innerHTML=V.map((v,i)=>`<option value="${i}">${esc(v.mc)} · ${esc(v.number)}${v.type!=='release'?' ('+t(v.type)+')':''} · ${mb(v.size)}</option>`).join('');
  const calc=async()=>{const v=V[+m.q('#pv1').value],z=m.q('#psz');z.textContent=t('calc');m.q('#pi').disabled=true;
@@ -267,11 +262,13 @@ function settings(){const m=modal(`<h2>${t('settings')}</h2><h4>${t('appearance'
  <h4>${t('sound')}</h4><label class="chk"><input type="checkbox" id="sso"${S.sound?' checked':''}><span>${t('sound')}</span></label>
  <label>${t('volume')}<input type="range" id="svo" min="0" max="1" step=".05" value="${S.vol??.5}"></label>
  <h4>${t('game')}</h4>
+ <label>${t('lang')}<select id="sl1"><option value="ar">العربية</option><option value="en">English</option></select></label>
  <label><span>${t('defram')}: <b id="sr1">${S.ram}</b> MB</span><input type="range" id="sg" min="1024" max="16384" step="512" value="${S.ram}"></label>
  <label>${t('java')}<input id="sj" placeholder="auto" value="${esc(S.java)}"></label>
  <label>${t('registry')}<input id="sreg" placeholder="https://..." value="${esc(S.registry||'')}"></label>`);
- appearance(m.q('#ap'));
+ appearance(m.q('#ap'));m.q('#sl1').value=S.lang;
  m.q('#sso').onchange=e=>{S.sound=e.target.checked;saveS()};m.q('#svo').onchange=e=>{S.vol=+e.target.value;saveS();sfx.ok()};
+ m.q('#sl1').onchange=e=>{S.lang=e.target.value;saveS();apply();m.close()};
  m.q('#sg').oninput=e=>{m.q('#sr1').textContent=e.target.value;S.ram=+e.target.value;saveS()};
  m.q('#sj').onchange=e=>{S.java=e.target.value;saveS()};
  m.q('#sreg').onchange=e=>{S.registry=e.target.value.trim().replace(/\/$/,'');saveS()}}
@@ -280,31 +277,26 @@ function account(){const m=modal(`<h2>${t('account')}</h2><div class="seg"><butt
  const R=()=>{m.qa('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));m.q('#un').style.display=S.mode==='cracked'?'':'none';m.q('#lg').style.display=S.mode==='premium'?'':'none'};
  m.qa('.seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveS();R();draw()});
  m.q('#un').oninput=e=>{S.username=e.target.value;saveS();draw()};
- m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');S.mode='premium';pname=r.name;pid=r.id;saveS();sfx.ok();toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
+ m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');pname=r.name;pid=r.id;sfx.ok();toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
 function help(){const m=modal(`<h2>${t('helpt')}</h2><ul class="tips">${[1,2,3,4,5].map(n=>`<li>${t('tip'+n)}</li>`).join('')}</ul>
  <button class="ghost" id="nc">${ic('globe')}${t('netcheck')}</button><div id="nr" class="hint" style="display:flex;flex-direction:column;gap:4px;direction:ltr"></div>`);
  m.q('#nc').onclick=async()=>{const r=m.q('#nr');r.textContent='…';const a=await api.inv('netcheck');
   r.innerHTML=a.map(x=>`<span>${x.ok?'✓':'✗'} ${x.host} ${x.ok?x.ms+'ms':esc(x.err||'')}</span>`).join('')}}
 
 // ---------- fonts (Thmanyah for Arabic, Minecraft/pixel font for the block theme) + dirt texture ----------
-async function fonts(){
- const link=document.createElement('link');
- link.rel='stylesheet';
- link.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
- document.head.appendChild(link);
- const LT='U+0020-00FF,U+2022,U+2026';let css='';
- try{(await api.inv('fonts')).forEach(f=>{const l=/lpixel/i.test(f),mc=/minecraft|mojang/i.test(f);if(!l&&!mc)return;const u=encodeURIComponent(f);
-  css+=`@font-face{font-family:'${l?'LPixel':'MCFont'}';src:url('fonts/${u}');font-weight:400;unicode-range:${LT}}`})}catch{}
- const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)
-}
+async function fonts(){const AR='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF',LT='U+0020-00FF,U+2022,U+2026';let css='';
+ (await api.inv('fonts')).forEach(f=>{const l=/lpixel/i.test(f),mc=/minecraft|mojang/i.test(f),w=/bold|black|heavy/i.test(f)?700:400,u=encodeURIComponent(f);
+  css+=`@font-face{font-family:'${l?'LPixel':mc?'MCFont':'Thmanyah'}';src:url('fonts/${u}');font-weight:${l||mc?400:w};unicode-range:${l||mc?LT:AR}}`});
+ css+=`@font-face{font-family:'Thmanyah';src:local('Thmanyah Sans'),local('Thmanyah'),local('ثمانية سانس');unicode-range:${AR}}`;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 function dirt(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),pal=['#4a3626','#3f2e20','#54402d','#36281c','#5d4733','#463425'];
  for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=pal[(Math.random()*pal.length)|0];x.fillRect(i,j,1,1)}
  document.documentElement.style.setProperty('--dirt',`url(${c.toDataURL()})`)}
 addEventListener('online',()=>setOff(false));addEventListener('offline',()=>setOff(true));
-setInterval(async()=>{const o=await api.inv('online');setOff(!o)},10000);
+setInterval(async()=>{if(!(await api.inv('online')))setOff(true)},15000);
 
 // ---------- actions ----------
-const A={add:addInst,root:()=>api.inv('folder'),settings,help,
+const A={add:addInst,root:()=>api.inv('folder'),settings,help,lang:()=>{S.lang=S.lang==='ar'?'en':'ar';saveS();apply()},
  launch:()=>go(sel),kill:()=>api.inv('kill',sel),edit:()=>edit(sel),folder:()=>api.inv('folder',sel),
  export:async()=>{await api.inv('inst:export',sel);toast('exported')},
  copy:async()=>{I=await api.inv('inst:copy',sel);sel=I[I.length-1].id;draw()},
@@ -316,7 +308,7 @@ $('#acc').onclick=account;
 (async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');fonts();dirt();apply();ready=true;api.inv('online').then(o=>setOff(!o));
  if(!S.setup)wizard();else sfx.hello();
  api.inv('env').then(e=>ENV=e);api.inv('installed').then(a=>IN=new Set(a));
- api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;if(r.name){S.mode='premium';saveS()}draw()}});
+ api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;draw()}});
  api.inv('news').then(n=>{news=n||'';if(!run.size)draw()});
  api.inv('versions').then(v=>V=v).catch(()=>{V=[...IN]});
  if(pend)go(pend)})();

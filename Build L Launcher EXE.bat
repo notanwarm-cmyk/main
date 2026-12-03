@@ -10,5 +10,5 @@ call npm run build || (pause & exit /b)
 echo [3/3] Done
 echo.
 echo.
-echo dist\L-Launcher-Setup.exe is ready. Run it to install (it creates a Desktop shortcut).
+echo dist\win-unpacked\L Launcher.exe is ready (portable folder). For the small installer use the GitHub workflow.
 pause
