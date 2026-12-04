@@ -38,7 +38,7 @@ en:{add_inst:'Add Instance',folders:'Folders',settings:'Settings',help:'Help',
  s_opt:'Optimizing: installing performance mods (one time only)…',s_fabric:'Preparing Fabric…',s_files:'Preparing files…',s_running:'Game running',s_starting:'Starting…',
  s_java:'Setting up Java automatically (one time only)…',s_base:'Verifying game files…',
  e_net:'Cannot reach',e_nover:'No compatible version for',e_nopack:'No Fabric version of this modpack',e_nofabric:'Fabric is not available for this version',e_login:'Sign in with Microsoft first',e_java:'Could not set up Java',e_fail:'Failed to start the game'}};
-Object.assign(T.ar,{stars:'خلفية النجوم المتحركة'});Object.assign(T.en,{stars:'Animated stars background'});
+Object.assign(T.ar,{stars:'خلفية النجوم المتحركة',drops:'قطرات الماء على الزجاج (زجاج سائل فقط)'});Object.assign(T.en,{stars:'Animated stars background',drops:'Water drops on the glass (Liquid Glass only)'});
 Object.assign(T.ar,{offline:'وضع بدون إنترنت — تقدر تلعب بالملفات المحمّلة',offb:'بدون إنترنت',view:'عرض',pickver:'اختر الإصدار',back:'رجوع',prep:'تجهيز الملفات',
  psize:'الحجم التقريبي:',calc:'جاري حساب الحجم…',pfiles:'ملف',e_offline:'لا يوجد اتصال ولا نتائج محفوظة لهذا البحث',dlcount:'تحميل',by:'بواسطة',rel:'مستقر',beta:'تجريبي',alpha:'ألفا',nover:'لا توجد إصدارات'});
 Object.assign(T.en,{offline:'Offline mode — you can play with downloaded files',offb:'Offline',view:'View',pickver:'Choose version',back:'Back',prep:'Preparing files',
@@ -58,9 +58,33 @@ addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.prev
 addEventListener('dragstart',e=>e.preventDefault());
 
 // ---------- theme ----------
-function theme(){const h=document.documentElement,c=S.accent||'#1bd96a';h.dataset.style=S.style||'classic';h.dataset.stars=S.stars?'on':'off';
+function theme(){const h=document.documentElement,c=S.accent||'#2a82da';h.dataset.style=S.style||'classic';h.dataset.glass=S.style==='glass'?(h.dataset.glass==='real'?'real':'fake'):'off';
+ if(S.style!==theme.last){theme.last=S.style;api.inv('material',S.style==='glass').then(ok=>{h.dataset.glass=S.style==='glass'?(ok?'real':'fake'):'off'})}h.dataset.stars=S.stars?'on':'off';
  const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
  h.style.setProperty('--ac',c);h.style.setProperty('--acrgb',`${r},${g},${b}`);h.style.setProperty('--onac',(r*299+g*587+b*114)/1000>150?'#09090b':'#fff')}
+
+// ---------- water drops (Liquid Glass only) ----------
+(()=>{const c=$('#drops'),x=c.getContext('2d');let W,H,beads=[],drops=[],last=0;
+ const mk=init=>({x:Math.random()*W,y:init?Math.random()*H:-30,r:3.5+Math.random()*4.5,v:.25+Math.random()*.8,tr:[],ph:Math.random()*9,pause:0,run:0});
+ const rs=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  beads=[];for(let i=0;i<80;i++)beads.push({x:Math.random()*W,y:Math.random()*H,r:1.2+Math.random()*3});
+  drops=[];for(let i=0;i<8;i++)drops.push(mk(true))};rs();addEventListener('resize',rs);
+ const bead=(b,s)=>{s=s||1;const g=x.createRadialGradient(b.x-b.r*.35,b.y-b.r*.35,b.r*.1,b.x,b.y,b.r*s);
+  g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.55,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(255,255,255,.26)');
+  x.fillStyle=g;x.beginPath();x.ellipse(b.x,b.y,b.r,b.r*s,0,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=.8;x.stroke();
+  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(b.x+b.r*.25,b.y+b.r*.55*s,b.r*.55,b.r*.25,0,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(b.x-b.r*.38,b.y-b.r*.42*s,Math.max(.7,b.r*.18),0,7);x.fill()};
+ (function f(t){
+  if(!(S&&S.style==='glass'&&S.drops!==false)){x.clearRect(0,0,W,H);setTimeout(()=>requestAnimationFrame(f),600);return}
+  if(t-last<33){requestAnimationFrame(f);return}last=t;x.clearRect(0,0,W,H);
+  beads.forEach(b=>bead(b));
+  drops.forEach(d=>{
+   if(d.pause>0)d.pause--;else{d.y+=d.v*2;d.x+=Math.sin(d.ph+d.y*.02)*.25;d.run+=d.v*2;if(Math.random()<.012)d.pause=20+Math.random()*50;
+    d.tr.push([d.x,d.y]);if(d.tr.length>70)d.tr.shift();
+    if(d.run>46){d.run=0;beads.push({x:d.x+(Math.random()-.5)*2,y:d.y-d.r,r:.8+Math.random()*1.4});if(beads.length>130)beads.shift()}}
+   for(let i=1;i<d.tr.length;i++){const k=i/d.tr.length;x.strokeStyle=`rgba(255,255,255,${.16*k})`;x.lineWidth=d.r*.5*k+.4;x.lineCap='round';x.beginPath();x.moveTo(d.tr[i-1][0],d.tr[i-1][1]);x.lineTo(d.tr[i][0],d.tr[i][1]);x.stroke()}
+   bead(d,1.25);if(d.y>H+20)Object.assign(d,mk(false))});
+  requestAnimationFrame(f)})(0)})();
 
 // ---------- starfield ----------
 (()=>{const c=$('#stars'),x=c.getContext('2d');let W,H,st=[],sh=[];
@@ -133,7 +157,7 @@ function browse(g,{type,mc,loader,q,act,open}){
  g._io=io;
  const addPage=()=>{const i=D.length;D.push(null);const d=document.createElement('div');d.className='pg';d.dataset.i=i;g.appendChild(d);io.observe(d)};
  const card=p=>{const d=document.createElement('div');d.className='card';
-  d.innerHTML=`${p.icon?`<img src="${esc(p.icon)}" loading="lazy" onerror="this.style.visibility='hidden'">`:'<div class="ph"></div>'}<div><b>${esc(p.title)}</b><small>${esc(p.desc)}</small><button>${ic(open?'pack':got.has(p.id)?'ok':'dl')}<span>${t(open?'view':got.has(p.id)?'done':'install')}</span></button></div>`;
+  d.innerHTML=`${p.icon?`<img src="${esc(p.icon)}" loading="lazy" onerror="this.style.visibility='hidden'">`:'<div class="ph"></div>'}<div><b>${esc(p.title)}</b><small>${esc(p.desc)}</small><button>${ic(open?'arr':got.has(p.id)?'ok':'dl')}<span>${t(open?'view':got.has(p.id)?'done':'install')}</span></button></div>`;
   const bt=d.querySelector('button'),sp=bt.querySelector('span');
   if(open){d.onclick=()=>open(p);return d}
   bt.disabled=got.has(p.id);
@@ -232,13 +256,15 @@ function edit(id){
 }
 
 // ---------- appearance picker (used in settings + first-run wizard) ----------
-const COLORS=['#1bd96a','#ffffff','#7dd3fc','#a78bfa','#34d399','#fb7185','#fbbf24','#f97316'];
+const COLORS=['#2a82da','#1bd96a','#ffffff','#7dd3fc','#a78bfa','#34d399','#fb7185','#fbbf24','#f97316'];
 function appearance(host){
  host.innerHTML=`<div class="styles">${['classic','glass','block'].map(s=>`<div class="sty${S.style===s?' on':''}" data-s="${s}"><i></i>${t('st_'+s)}</div>`).join('')}</div>
-  <h4>${t('accent')}</h4><div class="sws">${COLORS.map(c=>`<span class="sw${S.accent===c?' on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}<input type="color" id="cc" value="${S.accent||'#1bd96a'}"></div>
-  <label class="chk"><input type="checkbox" id="stc"${S.stars?' checked':''}><span>${t('stars')}</span></label>`;
+  <h4>${t('accent')}</h4><div class="sws">${COLORS.map(c=>`<span class="sw${S.accent===c?' on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}<input type="color" id="cc" value="${S.accent||'#2a82da'}"></div>
+  <label class="chk"><input type="checkbox" id="stc"${S.stars?' checked':''}><span>${t('stars')}</span></label>
+  <label class="chk"><input type="checkbox" id="dpc"${S.drops!==false?' checked':''}><span>${t('drops')}</span></label>`;
  host.querySelectorAll('.sty').forEach(e=>e.onclick=()=>{S.style=e.dataset.s;saveS();theme();appearance(host)});
  host.querySelectorAll('.sw').forEach(e=>e.onclick=()=>{S.accent=e.dataset.c;saveS();theme();appearance(host)});
+ host.querySelector('#dpc').onchange=e=>{S.drops=e.target.checked;saveS()};
  host.querySelector('#stc').onchange=e=>{S.stars=e.target.checked;saveS();theme()};
  host.querySelector('#cc').oninput=e=>{S.accent=e.target.value;theme()};host.querySelector('#cc').onchange=()=>saveS();
 }
@@ -294,7 +320,7 @@ const A={add:addInst,root:()=>api.inv('folder'),settings,help,lang:()=>{S.lang=S
 $$('[data-act]').forEach(b=>b.onclick=()=>A[b.dataset.act]());
 $('#acc').onclick=account;
 
-(async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');fonts();dirt();apply();ready=true;api.inv('online').then(o=>setOff(!o));
+(async()=>{S=await api.inv('cfg:get');if(S.themeV!==2){S.accent='#2a82da';S.themeV=2;saveS()}I=await api.inv('inst:list');fonts();dirt();apply();ready=true;api.inv('online').then(o=>setOff(!o));
  if(!S.setup)wizard();else 
  api.inv('env').then(e=>ENV=e);api.inv('installed').then(a=>IN=new Set(a));
  api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;draw()}});
