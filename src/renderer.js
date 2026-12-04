@@ -14,7 +14,7 @@ const T={ar:{add_inst:'إضافة نسخة',folders:'المجلدات',settings:
  tip3:'المودات والريسورس باكات تُفلتر تلقائياً حسب إصدار النسخة.',tip4:'الحساب الأصلي: سجّل دخول Microsoft. الكراك: اكتب اسمك فقط.',tip5:'دبل كليك على النسخة لتشغيلها بسرعة.',
  useMc:'استخدم مجلد .minecraft الحالي (يحافظ على عوالمك ومودّاتك)',foundmc:'تم العثور على ماينكرافت مثبتة — سيتم استخدام ملفاتها بدون تحميل من جديد ✓',
  crash_t:'اللعبة أغلقت بشكل غير متوقع',crash_d:'آخر سطور السجل:',safe:'إعادة التشغيل في الوضع الآمن',registry:'رابط سيرفر لاعبي L Launcher (اختياري)',
- appearance:'المظهر',st_classic:'كلاسيكي',st_glass:'زجاج سائل',st_block:'مربعات ماينكرافت',accent:'اللون الرئيسي',sound:'الأصوات',volume:'مستوى الصوت',game:'اللعبة',
+ appearance:'المظهر',st_classic:'عادي',st_glass:'زجاج سائل',st_block:'مربعات ماينكرافت',accent:'اللون الرئيسي',sound:'الأصوات',volume:'مستوى الصوت',game:'اللعبة',
  wiz_t:'أهلاً بك في L Launcher',wiz_d:'اختر ستايل وألوان اللانشر. تقدر تغيّرها لاحقاً من الإعدادات.',wiz_done:'ابدأ',netcheck:'فحص الاتصال بالإنترنت',
  s_opt:'تحسين الأداء: تثبيت مودات الأداء (مرة واحدة فقط)…',s_fabric:'تجهيز Fabric…',s_files:'تجهيز الملفات…',s_running:'اللعبة شغالة',s_starting:'جاري التشغيل…',
  s_java:'تجهيز Java تلقائياً (مرة واحدة فقط)…',s_base:'التحقق من ملفات اللعبة…',
@@ -33,11 +33,12 @@ en:{add_inst:'Add Instance',folders:'Folders',settings:'Settings',help:'Help',
  tip3:'Mods and resource packs are filtered automatically by the instance version.',tip4:'Premium: sign in with Microsoft. Cracked: just type a name.',tip5:'Double-click an instance to launch it fast.',
  useMc:'Use my existing .minecraft folder (keeps your worlds & mods)',foundmc:'Existing Minecraft found — its files will be reused, no re-download ✓',
  crash_t:'The game closed unexpectedly',crash_d:'Last log lines:',safe:'Relaunch in safe mode',registry:'L Launcher players server URL (optional)',
- appearance:'Appearance',st_classic:'Classic',st_glass:'Liquid Glass',st_block:'Minecraft Blocks',accent:'Accent color',sound:'Sounds',volume:'Volume',game:'Game',
+ appearance:'Appearance',st_classic:'Standard',st_glass:'Liquid Glass',st_block:'Minecraft Blocks',accent:'Accent color',sound:'Sounds',volume:'Volume',game:'Game',
  wiz_t:'Welcome to L Launcher',wiz_d:'Pick a style and colors. You can change them later in Settings.',wiz_done:'Start',netcheck:'Check internet connection',
  s_opt:'Optimizing: installing performance mods (one time only)…',s_fabric:'Preparing Fabric…',s_files:'Preparing files…',s_running:'Game running',s_starting:'Starting…',
  s_java:'Setting up Java automatically (one time only)…',s_base:'Verifying game files…',
  e_net:'Cannot reach',e_nover:'No compatible version for',e_nopack:'No Fabric version of this modpack',e_nofabric:'Fabric is not available for this version',e_login:'Sign in with Microsoft first',e_java:'Could not set up Java',e_fail:'Failed to start the game'}};
+Object.assign(T.ar,{stars:'خلفية النجوم المتحركة'});Object.assign(T.en,{stars:'Animated stars background'});
 Object.assign(T.ar,{offline:'وضع بدون إنترنت — تقدر تلعب بالملفات المحمّلة',offb:'بدون إنترنت',view:'عرض',pickver:'اختر الإصدار',back:'رجوع',prep:'تجهيز الملفات',
  psize:'الحجم التقريبي:',calc:'جاري حساب الحجم…',pfiles:'ملف',e_offline:'لا يوجد اتصال ولا نتائج محفوظة لهذا البحث',dlcount:'تحميل',by:'بواسطة',rel:'مستقر',beta:'تجريبي',alpha:'ألفا',nover:'لا توجد إصدارات'});
 Object.assign(T.en,{offline:'Offline mode — you can play with downloaded files',offb:'Offline',view:'View',pickver:'Choose version',back:'Back',prep:'Preparing files',
@@ -52,31 +53,20 @@ const cur=()=>I.find(x=>x.id===sel);
 const lab=i=>`${i.version} · ${i.loader==='fabric'?'Fabric':'Vanilla'}`;
 const icon=i=>i.icon?`<img class="ico" src="${esc(i.icon)}">`:`<div class="ico">${esc((i.name||'?')[0].toUpperCase())}</div>`;
 
+// ---------- native feel: no context menu, no text selection, no drag ----------
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+addEventListener('dragstart',e=>e.preventDefault());
+
 // ---------- theme ----------
-function theme(){const h=document.documentElement,c=S.accent||'#ffffff';h.dataset.style=S.style||'classic';
+function theme(){const h=document.documentElement,c=S.accent||'#1bd96a';h.dataset.style=S.style||'classic';h.dataset.stars=S.stars?'on':'off';
  const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
  h.style.setProperty('--ac',c);h.style.setProperty('--acrgb',`${r},${g},${b}`);h.style.setProperty('--onac',(r*299+g*587+b*114)/1000>150?'#09090b':'#fff')}
-
-// ---------- sounds (synthesized, no files) ----------
-const sfx=(()=>{let c;const A=()=>c||(c=new(window.AudioContext||window.webkitAudioContext)());
- const tone=(f,d,ty='sine',v=1,t0=0,to=0)=>{if(!S||!S.sound)return;try{const a=A(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0,pk=Math.max(.0002,.22*(S.vol??.5)*v);
-  o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}catch{}};
- const blk=()=>S.style==='block';
- return{click:()=>blk()?tone(180,.07,'square',.7,0,90):tone(700,.06,'sine',.8,0,450),
-  ok:()=>{tone(660,.12,'sine');tone(880,.2,'sine',1,.09)},
-  launch:()=>{tone(200,.55,'sawtooth',.5,0,900);tone(420,.45,'sine',.5,.12,1400)},
-  run:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,blk()?'square':'triangle',.9,i*.09)),
-  err:()=>{tone(230,.28,'square',.7,0,110);tone(170,.32,'square',.7,.16,80)},
-  hello:()=>[392,523,659].forEach((f,i)=>tone(f,.3,'sine',.8,i*.1))}})();
-document.addEventListener('click',e=>{if(e.target.closest('button,.inst,.sty,.sw'))sfx.click()},true);
 
 // ---------- starfield ----------
 (()=>{const c=$('#stars'),x=c.getContext('2d');let W,H,st=[],sh=[];
  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();onresize=rs;
  for(let i=0;i<170;i++)st.push({x:Math.random()*2e3,y:Math.random()*1200,r:Math.random()*1.4+.3,s:Math.random()*.22+.04,p:Math.random()*6});
- (function f(q){x.clearRect(0,0,W,H);const bk=S&&S.style==='block';
+ (function f(q){if(!(S&&S.stars)){x.clearRect(0,0,W,H);setTimeout(()=>requestAnimationFrame(f),500);return}x.clearRect(0,0,W,H);const bk=S&&S.style==='block';
   for(const s of st){s.x-=s.s;if(s.x<0)s.x=W;const a=.3+.7*Math.abs(Math.sin(q/900+s.p));
    x.fillStyle=`rgba(255,255,255,${a})`;if(bk){const z=Math.ceil(s.r*2.2);x.fillRect(Math.round(s.x%W),Math.round(s.y%H),z,z)}else{x.beginPath();x.arc(s.x%W,s.y%H,s.r,0,7);x.fill()}}
   if(Math.random()<.008)sh.push({x:Math.random()*W,y:Math.random()*H*.5,l:0});
@@ -122,15 +112,15 @@ const reload=async()=>{I=await api.inv('inst:list');if(sel&&!cur())sel=null;draw
 // ---------- launch ----------
 function crash(tail,id){const m=modal(`<h2>${t('crash_t')}</h2><span class="hint">${t('crash_d')}</span><textarea readonly>${esc(tail||'')}</textarea><button class="btn" id="sf">${t('safe')}</button>`);
  m.q('#sf').onclick=()=>{m.close();go(id,true)}}
-async function go(id,safe=false){if(run.has(id))return;run.add(id);sel=id;draw();sfx.launch();$('#nt').textContent=t('s_starting');
+async function go(id,safe=false){if(run.has(id))return;run.add(id);sel=id;draw();$('#nt').textContent=t('s_starting');
  const r=await api.inv('launch',{id,safe});
- if(!r.ok){run.delete(id);sfx.err();$('#nt').textContent=t(r.err);toast(r.err);draw();setTimeout(draw,4000);if(r.tail&&r.err==='e_fail')crash(r.tail,id)}}
+ if(!r.ok){run.delete(id);$('#nt').textContent=t(r.err);toast(r.err);draw();setTimeout(draw,4000);if(r.tail&&r.err==='e_fail')crash(r.tail,id)}}
 api.on('status',k=>$('#nt').textContent=t(k));
 api.on('progress',p=>{if(p.total)$('#bar').style.width=Math.round(p.n/p.total*100)+'%';$('#nt').textContent=`${t('prep')} ${p.n}/${p.total}`});
 api.on('dls',d=>{$('#nt').textContent=`${t('dl')} ${d.name||d.type}`});
 api.on('packp',d=>{const b=$('#pi');if(b&&b.dataset.busy)b.textContent=`${t('installing')} ${Math.round(d.n/d.t*100)}%`});
-api.on('running',()=>{$('#nt').textContent=t('s_running');$('#bar').style.width='0';sfx.run()});
-api.on('closed',async d=>{run.delete(d.id);$('#bar').style.width='0';await reload();if(d.code){sfx.err();crash(d.tail,d.id)}else toast('ended')});
+api.on('running',()=>{$('#nt').textContent=t('s_running');$('#bar').style.width='0';});
+api.on('closed',async d=>{run.delete(d.id);$('#bar').style.width='0';await reload();if(d.code){crash(d.tail,d.id)}else toast('ended')});
 api.on('autolaunch',id=>{if(ready)go(id);else pend=id});
 
 // ---------- browse: infinite scroll, passed pages are unloaded and restored when you scroll back ----------
@@ -148,7 +138,7 @@ function browse(g,{type,mc,loader,q,act,open}){
   if(open){d.onclick=()=>open(p);return d}
   bt.disabled=got.has(p.id);
   bt.onclick=async()=>{bt.disabled=true;sp.textContent=t('installing');const x=await act(p);
-   if(x.ok){got.add(p.id);sfx.ok()}else sfx.err();sp.textContent=t(x.ok?'done':'install');if(x.ok)bt.querySelector('use').setAttribute('href','#i-ok');bt.disabled=x.ok;
+   if(x.ok){got.add(p.id);}else sp.textContent=t(x.ok?'done':'install');if(x.ok)bt.querySelector('use').setAttribute('href','#i-ok');bt.disabled=x.ok;
    toast(x.ok?`${t('installedt')} ${p.title}`:x.err)};return d};
  const paint=i=>{const pg=g.querySelector(`.pg[data-i="${i}"]`);if(!pg||!D[i])return;pg.innerHTML='';pg.style.height='';pg.dataset.live='1';
   if(!D[i].length&&i===0)pg.innerHTML=`<span class="hint">${t('none')}</span>`;D[i].forEach(p=>pg.appendChild(card(p)))};
@@ -177,7 +167,7 @@ function addInst(){
    <button class="btn" id="mk">${t('create')}</button>`;
    m.q('#mk').onclick=async()=>{const mc=!!(m.q('#amc')&&m.q('#amc').checked);
     I=await api.inv('inst:save',{name:m.q('#an1').value||t('newname'),version:m.q('#av1').value,loader:m.q('#al1').value,ram:S.ram,useMc:mc,optimize:!mc});
-    sel=I[I.length-1].id;sfx.ok();draw();m.close()};}
+    sel=I[I.length-1].id;draw();m.close()};}
   else{pane.innerHTML=`<input id="mq" placeholder="${t('search')}"><div class="bl one"></div>`;
    const g=pane.querySelector('.bl'),f=()=>browse(g,{type:'modpack',loader:'fabric',q:m.q('#mq').value,open:p=>packDetail(p)});
    m.q('#mq').oninput=debounce(f);f();}};
@@ -205,7 +195,7 @@ async function packDetail(p){
  m.q('#pv1').onchange=calc;calc();
  m.q('#pi').onclick=async()=>{const b=m.q('#pi');b.disabled=true;b.dataset.busy='1';b.textContent=t('installing');
   const r=await api.inv('pack',{pid:p.id,title:p.title,icon:p.icon,vid:V[+m.q('#pv1').value].id});
-  if(r.ok){sfx.ok();await reload();sel=I[I.length-1].id;draw();m.close()}else{delete b.dataset.busy;b.disabled=false;b.textContent=t('install');sfx.err();toast(r.err)}}
+  if(r.ok){await reload();sel=I[I.length-1].id;draw();m.close()}else{delete b.dataset.busy;b.disabled=false;b.textContent=t('install');toast(r.err)}}
 }
 
 // ---------- edit instance ----------
@@ -242,32 +232,31 @@ function edit(id){
 }
 
 // ---------- appearance picker (used in settings + first-run wizard) ----------
-const COLORS=['#ffffff','#7dd3fc','#a78bfa','#34d399','#fb7185','#fbbf24','#f97316'];
+const COLORS=['#1bd96a','#ffffff','#7dd3fc','#a78bfa','#34d399','#fb7185','#fbbf24','#f97316'];
 function appearance(host){
  host.innerHTML=`<div class="styles">${['classic','glass','block'].map(s=>`<div class="sty${S.style===s?' on':''}" data-s="${s}"><i></i>${t('st_'+s)}</div>`).join('')}</div>
-  <h4>${t('accent')}</h4><div class="sws">${COLORS.map(c=>`<span class="sw${S.accent===c?' on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}<input type="color" id="cc" value="${S.accent||'#ffffff'}"></div>`;
+  <h4>${t('accent')}</h4><div class="sws">${COLORS.map(c=>`<span class="sw${S.accent===c?' on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}<input type="color" id="cc" value="${S.accent||'#1bd96a'}"></div>
+  <label class="chk"><input type="checkbox" id="stc"${S.stars?' checked':''}><span>${t('stars')}</span></label>`;
  host.querySelectorAll('.sty').forEach(e=>e.onclick=()=>{S.style=e.dataset.s;saveS();theme();appearance(host)});
  host.querySelectorAll('.sw').forEach(e=>e.onclick=()=>{S.accent=e.dataset.c;saveS();theme();appearance(host)});
+ host.querySelector('#stc').onchange=e=>{S.stars=e.target.checked;saveS();theme()};
  host.querySelector('#cc').oninput=e=>{S.accent=e.target.value;theme()};host.querySelector('#cc').onchange=()=>saveS();
 }
 function wizard(){
  const m=modal(`<h2 style="padding:0">${t('wiz_t')}</h2><span class="hint">${t('wiz_d')}</span><div id="ap" style="display:flex;flex-direction:column;gap:14px"></div>
-  <label class="chk"><input type="checkbox" id="ws" checked><span>${t('sound')}</span></label><button class="btn" id="wd">${t('wiz_done')}</button>`,'',true);
- appearance(m.q('#ap'));m.q('#ws').onchange=e=>{S.sound=e.target.checked;saveS()};
- m.q('#wd').onclick=()=>{S.setup=true;saveS();m.close();sfx.hello()};
+  <button class="btn" id="wd">${t('wiz_done')}</button>`,'',true);
+ appearance(m.q('#ap'));
+ m.q('#wd').onclick=()=>{S.setup=true;saveS();m.close();};
 }
 
 // ---------- dialogs ----------
 function settings(){const m=modal(`<h2>${t('settings')}</h2><h4>${t('appearance')}</h4><div id="ap" style="display:flex;flex-direction:column;gap:14px"></div>
- <h4>${t('sound')}</h4><label class="chk"><input type="checkbox" id="sso"${S.sound?' checked':''}><span>${t('sound')}</span></label>
- <label>${t('volume')}<input type="range" id="svo" min="0" max="1" step=".05" value="${S.vol??.5}"></label>
  <h4>${t('game')}</h4>
  <label>${t('lang')}<select id="sl1"><option value="ar">العربية</option><option value="en">English</option></select></label>
  <label><span>${t('defram')}: <b id="sr1">${S.ram}</b> MB</span><input type="range" id="sg" min="1024" max="16384" step="512" value="${S.ram}"></label>
  <label>${t('java')}<input id="sj" placeholder="auto" value="${esc(S.java)}"></label>
  <label>${t('registry')}<input id="sreg" placeholder="https://..." value="${esc(S.registry||'')}"></label>`);
  appearance(m.q('#ap'));m.q('#sl1').value=S.lang;
- m.q('#sso').onchange=e=>{S.sound=e.target.checked;saveS()};m.q('#svo').onchange=e=>{S.vol=+e.target.value;saveS();sfx.ok()};
  m.q('#sl1').onchange=e=>{S.lang=e.target.value;saveS();apply();m.close()};
  m.q('#sg').oninput=e=>{m.q('#sr1').textContent=e.target.value;S.ram=+e.target.value;saveS()};
  m.q('#sj').onchange=e=>{S.java=e.target.value;saveS()};
@@ -277,7 +266,7 @@ function account(){const m=modal(`<h2>${t('account')}</h2><div class="seg"><butt
  const R=()=>{m.qa('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));m.q('#un').style.display=S.mode==='cracked'?'':'none';m.q('#lg').style.display=S.mode==='premium'?'':'none'};
  m.qa('.seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;saveS();R();draw()});
  m.q('#un').oninput=e=>{S.username=e.target.value;saveS();draw()};
- m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');pname=r.name;pid=r.id;sfx.ok();toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
+ m.q('#lg').onclick=async()=>{try{const r=await api.inv('login');pname=r.name;pid=r.id;toast(`${t('logged')} ${r.name}`);draw();m.close()}catch{toast('loginfail')}};R()}
 function help(){const m=modal(`<h2>${t('helpt')}</h2><ul class="tips">${[1,2,3,4,5].map(n=>`<li>${t('tip'+n)}</li>`).join('')}</ul>
  <button class="ghost" id="nc">${ic('globe')}${t('netcheck')}</button><div id="nr" class="hint" style="display:flex;flex-direction:column;gap:4px;direction:ltr"></div>`);
  m.q('#nc').onclick=async()=>{const r=m.q('#nr');r.textContent='…';const a=await api.inv('netcheck');
@@ -306,7 +295,7 @@ $$('[data-act]').forEach(b=>b.onclick=()=>A[b.dataset.act]());
 $('#acc').onclick=account;
 
 (async()=>{S=await api.inv('cfg:get');I=await api.inv('inst:list');fonts();dirt();apply();ready=true;api.inv('online').then(o=>setOff(!o));
- if(!S.setup)wizard();else sfx.hello();
+ if(!S.setup)wizard();else 
  api.inv('env').then(e=>ENV=e);api.inv('installed').then(a=>IN=new Set(a));
  api.inv('auth:restore').then(r=>{if(r){pname=r.name;pid=r.id;draw()}});
  api.inv('news').then(n=>{news=n||'';if(!run.size)draw()});

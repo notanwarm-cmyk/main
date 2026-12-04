@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,shell,net}=require('electron');
+const {app,BrowserWindow,ipcMain,shell,net,Menu}=require('electron');
 const path=require('path'),fs=require('fs'),os=require('os'),{execFile}=require('child_process');
 const {Client,Authenticator}=require('minecraft-launcher-core');
 const AdmZip=require('adm-zip'),crypto=require('crypto'),{pathToFileURL}=require('url');
@@ -31,7 +31,7 @@ function iconUrl(u){if(!u||u.startsWith('file:'))return u;let ext='.png';try{ext
   if(net.isOnline())dl(u,f).catch(()=>{});return u}
 const pool=async(a,n,fn)=>{let i=0;await Promise.all(Array.from({length:Math.min(n,a.length)},async()=>{while(i<a.length){const x=a[i++];await fn(x)}}))};
 const ram=Math.max(2048,Math.min(6144,Math.floor(os.totalmem()/1048576/2/512)*512));
-const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'ar',registry:'',style:'classic',accent:'#ffffff',setup:false,sound:true,vol:.5};
+const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'ar',registry:'',style:'classic',accent:'#1bd96a',setup:false,stars:false};
 const load=()=>{try{return {...DEF,...JSON.parse(fs.readFileSync(CFG))}}catch{return {...DEF}}};
 const save=s=>{fs.mkdirSync(ROOT,{recursive:true});fs.writeFileSync(CFG,JSON.stringify(s,null,1));};
 let account=null,accName='',win;
@@ -252,7 +252,7 @@ ipcMain.handle('rmfile',(_,{id,type,name})=>{fs.rmSync(path.join(dirOf(id),SUB[t
 ipcMain.handle('folder',(_,id)=>{const d=id?dirOf(id):ROOT;fs.mkdirSync(d,{recursive:true});shell.openPath(d);});
 ipcMain.handle('open',(_,u)=>{if(/^https:\/\//.test(u))shell.openExternal(u)});
 ipcMain.handle('kill',(_,id)=>{const p=procs.get(id);if(p){killed.add(id);p.kill()}return !!p});
-ipcMain.handle('win',(_,a)=>{if(a==='min')win.minimize();else win.close();});
+ipcMain.handle('win',(_,a)=>{if(a==='min')win.minimize();else if(a==='max')win.isMaximized()?win.unmaximize():win.maximize();else win.close();});
 
 ipcMain.handle('launch',async(e,{id,safe})=>{
   const send=(c,d)=>e.sender.send(c,d),tail=[];
@@ -301,8 +301,10 @@ ipcMain.handle('launch',async(e,{id,safe})=>{
 });
 
 app.whenReady().then(()=>{
-  win=new BrowserWindow({width:1180,height:740,minWidth:960,minHeight:620,frame:false,backgroundColor:'#09090b',
-    icon:path.join(__dirname,'..','build','icon.png'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,autoplayPolicy:'no-user-gesture-required'}});
+  win=new BrowserWindow({width:1180,height:740,minWidth:960,minHeight:620,frame:false,backgroundColor:'#16181c',show:false,
+    icon:path.join(__dirname,'..','build','icon.png'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true}});
+  Menu.setApplicationMenu(null);win.setMenuBarVisibility(false);
+  win.webContents.setVisualZoomLevelLimits(1,1);win.once('ready-to-show',()=>win.show());
   win.loadFile(path.join(__dirname,'index.html'));
   const a=process.argv.find(x=>x.startsWith('--instance='));
   if(a)win.webContents.on('did-finish-load',()=>setTimeout(()=>win.webContents.send('autolaunch',a.split('=')[1]),1500));
