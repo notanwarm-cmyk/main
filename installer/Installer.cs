@@ -45,6 +45,16 @@ static class L
         return b;
     }
 
+    public static RadioButton Rad(Control parent, string text, int x, int y, int w)
+    {
+        RadioButton r = new RadioButton();
+        r.Text = text; r.Location = new Point(x, y); r.Size = new Size(w, 26);
+        r.ForeColor = Fg; r.BackColor = Color.Transparent;
+        r.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+        parent.Controls.Add(r);
+        return r;
+    }
+
     public static CheckBox Chk(Control parent, string text, int x, int y, int w)
     {
         CheckBox c = new CheckBox();
@@ -77,13 +87,14 @@ class SetupForm : Form
     Panel p1, p2, p3, track, fill;
     TextBox txtPath;
     CheckBox chkDesk, chkMenu, chkRun;
+    RadioButton rb64, rb32;
     Label lblStatus, lblDetail;
     string exePath;
 
     public SetupForm()
     {
         Text = L.Name + " Setup";
-        ClientSize = new Size(560, 360);
+        ClientSize = new Size(560, 410);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
@@ -107,8 +118,15 @@ class SetupForm : Form
         browse.Click += delegate { Browse(); };
         chkDesk = L.Chk(p1, L.T("إنشاء أيقونة على سطح المكتب", "Create a Desktop shortcut"), 30, 80, 480);
         chkMenu = L.Chk(p1, L.T("إضافة إلى قائمة ابدأ", "Add to the Start menu"), 30, 108, 480);
-        L.Lbl(p1, L.T("سيتم تنزيل ملفات اللانشر (حوالي 100 ميغا) من الإنترنت.", "The launcher files (about 100 MB) will be downloaded from the internet."), 30, 148, 500, 40, 9.5f, false, L.Mute);
-        Button install = L.Btn(p1, L.T("تثبيت", "Install"), 400, 196, 130, 40, true);
+        // Windows type: 64-bit / 32-bit (the right one is pre-selected automatically)
+        L.Lbl(p1, L.T("نوع الويندوز عندك:", "Your Windows type:"), 30, 144, 300, 22, 10f, false, L.Mute);
+        rb64 = L.Rad(p1, L.T("64 بت", "64-bit"), 30, 168, 150);
+        rb32 = L.Rad(p1, L.T("32 بت", "32-bit"), 200, 168, 150);
+        bool is64 = Environment.Is64BitOperatingSystem;
+        rb64.Checked = is64; rb32.Checked = !is64; if (!is64) rb64.Enabled = false;
+        L.Lbl(p1, L.T("تم اختيار النوع المناسب لجهازك تلقائياً. للتأكد: كليك يمين على «هذا الكمبيوتر» \u2190 خصائص \u2190 نوع النظام.", "The right type for your PC is pre-selected. To check: right-click \"This PC\" \u2192 Properties \u2192 System type."), 30, 198, 500, 40, 9f, false, L.Mute);
+        L.Lbl(p1, L.T("سيتم تنزيل ملفات اللانشر (حوالي 100 ميغا) من الإنترنت.", "The launcher files (about 100 MB) will be downloaded from the internet."), 30, 238, 500, 24, 9.5f, false, L.Mute);
+        Button install = L.Btn(p1, L.T("تثبيت", "Install"), 400, 268, 130, 40, true);
         install.Click += delegate { Begin(); };
 
         // ---- page 2: progress ----
@@ -135,7 +153,7 @@ class SetupForm : Form
     Panel NewPage()
     {
         Panel p = new Panel();
-        p.Location = new Point(0, 110); p.Size = new Size(560, 250); p.BackColor = L.Bg;
+        p.Location = new Point(0, 110); p.Size = new Size(560, 300); p.BackColor = L.Bg;
         Controls.Add(p);
         return p;
     }
@@ -189,7 +207,8 @@ class SetupForm : Form
         }
         Page(2); Bar(0);
         lblStatus.Text = L.T("تحميل ملفات اللانشر\u2026", "Downloading launcher files\u2026");
-        string tmp = Path.Combine(Path.GetTempPath(), "L-Launcher-App.zip");
+        string asset = rb32.Checked ? "L-Launcher-App-ia32.zip" : "L-Launcher-App.zip";   // x64 keeps the old name
+        string tmp = Path.Combine(Path.GetTempPath(), asset);
         WebClient wc = new WebClient();
         wc.Headers.Add("User-Agent", "LLauncher-Setup");
         wc.DownloadProgressChanged += delegate(object s, DownloadProgressChangedEventArgs e)
@@ -206,7 +225,7 @@ class SetupForm : Form
             Thread th = new Thread(delegate() { Extract(tmp, dir); });
             th.IsBackground = true; th.Start();
         };
-        try { wc.DownloadFileAsync(new Uri("https://github.com/" + Cfg.Repo + "/releases/latest/download/L-Launcher-App.zip"), tmp); }
+        try { wc.DownloadFileAsync(new Uri("https://github.com/" + Cfg.Repo + "/releases/latest/download/" + asset), tmp); }
         catch (Exception ex) { Fail(ex.Message); }
     }
 

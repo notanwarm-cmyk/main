@@ -110,7 +110,7 @@ const pool=async(a,n,fn)=>{let i=0;await Promise.all(Array.from({length:Math.min
 const TOT=Math.floor(os.totalmem()/1048576),IS32=process.arch==='ia32',BUILD=parseInt(String(os.release()).split('.')[2],10)||0;
 const WIN7=process.platform==='win32'&&parseFloat(os.release())<6.3;               // Windows 7 / 8 (NT 6.1 / 6.2)
 const LOW=TOT<=4608||WIN7;                                                          // weak PC -> lite mode by default
-const maxRam=Math.max(512,Math.floor(TOT*.75/256)*256);                             // never ask Java for more than 75% of physical RAM
+const maxRam=Math.min(IS32?1536:1e9,Math.max(512,Math.floor(TOT*.75/256)*256));                             // never ask Java for more than 75% of physical RAM
 const ram=Math.max(1024,Math.min(IS32?1024:4096,Math.round(TOT*.4/512)*512));
 const DEF={username:'Player',mode:'cracked',ram,java:'',lang:'ar',registry:'',style:'classic',accent:'#2a82da',setup:false,stars:false,drops:!LOW,lite:LOW};
 const load=()=>{try{return {...DEF,...JSON.parse(fs.readFileSync(CFG))}}catch{return {...DEF}}};
