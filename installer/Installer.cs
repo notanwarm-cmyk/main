@@ -87,7 +87,8 @@ class SetupForm : Form
     Panel p1, p2, p3, track, fill;
     TextBox txtPath;
     CheckBox chkDesk, chkMenu, chkRun;
-    RadioButton rb64, rb32;
+    Button b64, b32;
+    bool x86;
     Label lblStatus, lblDetail;
     string exePath;
 
@@ -120,10 +121,13 @@ class SetupForm : Form
         chkMenu = L.Chk(p1, L.T("إضافة إلى قائمة ابدأ", "Add to the Start menu"), 30, 108, 480);
         // Windows type: 64-bit / 32-bit (the right one is pre-selected automatically)
         L.Lbl(p1, L.T("نوع الويندوز عندك:", "Your Windows type:"), 30, 144, 300, 22, 10f, false, L.Mute);
-        rb64 = L.Rad(p1, L.T("64 بت", "64-bit"), 30, 168, 150);
-        rb32 = L.Rad(p1, L.T("32 بت", "32-bit"), 200, 168, 150);
+        b64 = L.Btn(p1, L.T("64 بت", "64-bit"), 30, 166, 150, 30, false); b64.Tag = L.T("64 بت", "64-bit");
+        b32 = L.Btn(p1, L.T("32 بت", "32-bit"), 192, 166, 150, 30, false); b32.Tag = L.T("32 بت", "32-bit");
+        b64.Click += delegate { PickArch(false); };
+        b32.Click += delegate { PickArch(true); };
         bool is64 = Environment.Is64BitOperatingSystem;
-        rb64.Checked = is64; rb32.Checked = !is64; if (!is64) rb64.Enabled = false;
+        if (!is64) b64.Enabled = false;      // a 32-bit Windows cannot run the 64-bit launcher
+        PickArch(!is64);
         L.Lbl(p1, L.T("تم اختيار النوع المناسب لجهازك تلقائياً. للتأكد: كليك يمين على «هذا الكمبيوتر» \u2190 خصائص \u2190 نوع النظام.", "The right type for your PC is pre-selected. To check: right-click \"This PC\" \u2192 Properties \u2192 System type."), 30, 198, 500, 40, 9f, false, L.Mute);
         L.Lbl(p1, L.T("سيتم تنزيل ملفات اللانشر (حوالي 100 ميغا) من الإنترنت.", "The launcher files (about 100 MB) will be downloaded from the internet."), 30, 238, 500, 24, 9.5f, false, L.Mute);
         Button install = L.Btn(p1, L.T("تثبيت", "Install"), 400, 268, 130, 40, true);
@@ -148,6 +152,21 @@ class SetupForm : Form
             Close();
         };
         Page(1);
+    }
+
+    void Style(Button b, bool on)
+    {
+        b.BackColor = on ? Color.White : L.Card;
+        b.ForeColor = on ? Color.FromArgb(9, 9, 11) : L.Fg;
+        b.FlatAppearance.BorderColor = on ? Color.White : Color.FromArgb(70, 70, 78);
+        b.Text = (on ? "\u2713  " : "") + (string)b.Tag;
+    }
+
+    void PickArch(bool is32)
+    {
+        x86 = is32;
+        Style(b64, !is32);
+        Style(b32, is32);
     }
 
     Panel NewPage()
@@ -207,7 +226,7 @@ class SetupForm : Form
         }
         Page(2); Bar(0);
         lblStatus.Text = L.T("تحميل ملفات اللانشر\u2026", "Downloading launcher files\u2026");
-        string asset = rb32.Checked ? "L-Launcher-App-ia32.zip" : "L-Launcher-App.zip";   // x64 keeps the old name
+        string asset = x86 ? "L-Launcher-App-ia32.zip" : "L-Launcher-App.zip";   // x64 keeps the old name
         string tmp = Path.Combine(Path.GetTempPath(), asset);
         WebClient wc = new WebClient();
         wc.Headers.Add("User-Agent", "LLauncher-Setup");
