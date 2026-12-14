@@ -240,7 +240,12 @@ class SetupForm : Form
         };
         wc.DownloadFileCompleted += delegate(object s, System.ComponentModel.AsyncCompletedEventArgs e)
         {
-            if (e.Error != null || e.Cancelled) { Fail(e.Error != null ? e.Error.Message : "cancelled"); return; }
+            if (e.Error != null || e.Cancelled)
+            {
+                string m = e.Error != null ? e.Error.Message : "cancelled";
+                if (m.Contains("404")) m += "\n\n" + L.T("الملف غير موجود في آخر Release على GitHub: ", "This file is missing from the latest GitHub Release: ") + asset;
+                Fail(m); return;
+            }
             lblStatus.Text = L.T("فك الملفات\u2026", "Extracting files\u2026");
             lblDetail.Text = ""; Bar(0);
             Thread th = new Thread(delegate() { Extract(tmp, dir); });
