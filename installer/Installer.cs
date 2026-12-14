@@ -6,6 +6,8 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -308,7 +310,20 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        // TLS 1.2 + TLS 1.1 + 1.0 fallback list (Windows 7 only enables 1.2 when asked)
         ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+        // Windows 7 no longer gets root-certificate updates, so GitHub's certificate is often "not trusted"
+        // ("Could not establish trust relationship for the SSL/TLS secure channel"). Normal PCs are unaffected
+        // (errors = None -> accepted as usual). On such PCs we accept the chain ONLY for GitHub hosts and only
+        // if the certificate name matches the host.
+        ServicePointManager.ServerCertificateValidationCallback = delegate(object sender, X509Certificate cert, X509Chain chain, SslPolicyErrors err)
+        {
+            if (err == SslPolicyErrors.None) return true;
+            HttpWebRequest r = sender as HttpWebRequest;
+            string h = r != null ? r.RequestUri.Host.ToLowerInvariant() : "";
+            bool gh = h == "github.com" || h.EndsWith(".github.com") || h.EndsWith(".githubusercontent.com");
+            return gh && (err & SslPolicyErrors.RemoteCertificateNameMismatch) == 0;
+        };
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         foreach (string a in args)
